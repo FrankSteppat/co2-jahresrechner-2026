@@ -219,6 +219,34 @@ footer .wm { color: var(--gold); font-weight: 700; }
 .acc-tools { display: flex; justify-content: flex-end; margin: 0 0 10px; }
 
 /* Tablet and smartphone: single column, compact sticky live header */
+
+/* Abschluss-Ergebnisblock */
+.closing-result { margin: 28px 0 0; }
+.bottom-result-card { margin: 0; padding: 26px 28px 24px; }
+.bottom-result-card .card-title { font-size: 1.55rem; }
+.bottom-total {
+  font-family: var(--serif); font-weight: 400; color: var(--fir);
+  font-size: 3.6rem; line-height: 1.02; letter-spacing: -0.025em;
+  margin: 6px 0 16px; font-variant-numeric: tabular-nums;
+}
+.bottom-total small { font-family: var(--sans); font-size: 1.15rem; color: var(--muted); font-weight: 600; letter-spacing: 0; }
+.bottom-compare { display: grid; gap: 8px; margin: 0 0 18px; }
+.bottom-compare p { margin: 0; font-size: 1.02rem; line-height: 1.45; color: var(--text); }
+.bottom-compare .fly-num { color: #B8292F; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bottom-copy-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 700; margin: 0 0 8px; }
+.bottom-result-card .copy-preview { margin-top: 0; font-size: 0.95rem; line-height: 1.5; padding: 14px 16px; }
+.bottom-actions { margin: 14px 0 0; }
+.bottom-actions .btn { font-size: 0.98rem; padding: 12px 18px; }
+.bottom-actions .btn-primary { font-weight: 700; }
+.exit-thanks {
+  margin: 18px 0 0; padding: 20px 24px;
+  background: #FBF8F2; border: 1px solid rgba(158, 112, 40, 0.28);
+  border-left: 3px solid var(--gold); border-radius: 10px;
+}
+.exit-thanks p {
+  margin: 0; font-family: var(--serif); font-size: 1.18rem; line-height: 1.55; color: var(--text);
+}
+
 @media (min-width: 900px) {
   .side-col { max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
 }
@@ -245,6 +273,17 @@ footer .wm { color: var(--gold); font-weight: 700; }
   .sticky-actions { display: flex; gap: 6px; flex-shrink: 0; }
 }
 @media (max-width: 600px) {
+
+  .closing-result { margin-top: 22px; }
+  .bottom-result-card { padding: 20px 16px 18px; }
+  .bottom-result-card .card-title { font-size: 1.38rem; }
+  .bottom-total { font-size: 3.15rem; }
+  .bottom-total small { font-size: 1.02rem; }
+  .bottom-compare p { font-size: 1rem; }
+  .bottom-actions { flex-direction: column; align-items: stretch; }
+  .bottom-actions .btn { width: 100%; }
+  .exit-thanks { padding: 18px 16px; }
+  .exit-thanks p { font-size: 1.08rem; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
   .grid-3 { grid-template-columns: 1fr 1fr; }
   .chart-row { grid-template-columns: 112px 1fr 50px; font-size: 0.78rem; }
@@ -723,6 +762,27 @@ footer .wm { color: var(--gold); font-weight: 700; }
   </section>
     </div>
   </div>
+
+  <section class="closing-result" id="bottomResult" aria-labelledby="bottomResultTitle">
+    <div class="card result-card bottom-result-card">
+      <div class="card-head">
+        <h2 class="card-title" id="bottomResultTitle">Ihr Endergebnis 2026</h2>
+      </div>
+      <p class="bottom-total"><span id="bottomTotalTonnes">9,50</span> <small>t CO₂e</small></p>
+      <div class="bottom-compare" id="bottomDiffText"></div>
+      <p class="bottom-copy-label">Vorschau für X</p>
+      <div class="copy-preview" id="bottomCopyPreview" aria-label="Vorschau des Kopiertextes für X"></div>
+    </div>
+    <div class="result-actions bottom-actions">
+      <button type="button" class="btn btn-primary" id="btnCopyBottom">Ergebnis für X kopieren</button>
+      <button type="button" class="btn" id="btnZeroBottom">Alles auf Null</button>
+      <button type="button" class="btn" id="btnResetBottom">Auf Mittelwerte zurücksetzen</button>
+      <span class="copy-status" id="bottomCopyStatus" role="status"></span>
+    </div>
+    <div class="exit-thanks">
+      <p>Danke, dass Sie sich die Mühe gemacht haben, Ihr Jahr einmal selbst durchzurechnen. Kommen Sie gut ins neue Jahr, und lassen Sie sich den Alltag von keiner Tabelle vermiesen.</p>
+    </div>
+  </section>
 
   <section class="leitgedanke" aria-label="Leitgedanke">
     <p class="lg-label">Leitgedanke</p>
@@ -1289,7 +1349,19 @@ footer .wm { color: var(--gold); font-weight: 700; }
       '<p class="fun-note">Grobe Schätzung, sie zählt nicht in die Bilanz. Beim CO2 ist Silvester eine Fußnote. Dem Umweltbundesamt geht es beim Feuerwerk um etwas anderes: rund 2.170 Tonnen Feinstaub (PM10) pro Jahr, der größte Teil davon in der Silvesternacht.</p>';
 
     // Kopiervorschau
-    $("copyPreview").textContent = buildXSummary(res);
+    var xSummary = buildXSummary(res);
+    $("copyPreview").textContent = xSummary;
+    $("bottomTotalTonnes").textContent = fmt(res.total, 2);
+    $("bottomCopyPreview").textContent = xSummary;
+    var avgDiff = res.total - 9.8;
+    var flyDiff = res.total - FLY_PROFILE;
+    function gapText(diff) {
+      if (Math.abs(diff) < 0.005) return "gleichauf";
+      return fmt(Math.abs(diff), 2) + " t " + (diff < 0 ? "darunter" : "darüber");
+    }
+    $("bottomDiffText").innerHTML =
+      "<p>Zum deutschen Schnitt von 9,8 t: <strong>" + gapText(avgDiff) + "</strong></p>" +
+      "<p>Zum Vielflieger mit <span class=\"fly-num\">" + fmt(FLY_PROFILE, 2) + " t</span>: <strong>" + gapText(flyDiff) + "</strong></p>";
   }
 
   function zeroAll() {
@@ -1337,6 +1409,13 @@ footer .wm { color: var(--gold); font-weight: 700; }
     updateUI();
   }
 
+  function showBottomCopied(ok) {
+    var bottom = $("bottomCopyStatus");
+    if (!bottom) return;
+    bottom.textContent = ok ? "Kopiert!" : "Bitte Text aus der Vorschau manuell markieren.";
+    setTimeout(function () { bottom.textContent = ""; }, 3000);
+  }
+
   function copyResult() {
     var text = $("copyPreview").textContent;
     var status = $("copyStatus");
@@ -1344,6 +1423,7 @@ footer .wm { color: var(--gold); font-weight: 700; }
       navigator.clipboard.writeText(text).then(function () {
         status.textContent = "Ergebnis in die Zwischenablage kopiert.";
         setTimeout(function () { status.textContent = ""; }, 3000);
+        showBottomCopied(true);
       }).catch(function () {
         fallbackCopy(text, status);
       });
@@ -1362,8 +1442,10 @@ footer .wm { color: var(--gold); font-weight: 700; }
     try {
       document.execCommand("copy");
       status.textContent = "Ergebnis in die Zwischenablage kopiert.";
+      showBottomCopied(true);
     } catch (e) {
       status.textContent = "Bitte Text aus der Vorschau manuell markieren.";
+      showBottomCopied(false);
     }
     document.body.removeChild(ta);
     setTimeout(function () { status.textContent = ""; }, 3000);
@@ -1400,10 +1482,13 @@ footer .wm { color: var(--gold); font-weight: 700; }
   $("modeExact").addEventListener("click", function () { applyHeatMode("exact"); updateUI(); });
   $("btnCopyTop").addEventListener("click", copyResult);
   $("btnCopyMain").addEventListener("click", copyResult);
+  $("btnCopyBottom").addEventListener("click", copyResult);
   $("btnResetTop").addEventListener("click", resetAll);
   $("btnResetMain").addEventListener("click", resetAll);
+  $("btnResetBottom").addEventListener("click", resetAll);
   $("btnZeroTop").addEventListener("click", zeroAll);
   $("btnZeroMain").addEventListener("click", zeroAll);
+  $("btnZeroBottom").addEventListener("click", zeroAll);
 
   resetAll();
 
