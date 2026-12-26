@@ -299,7 +299,11 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   .bottom-result-card .card-title { font-size: 1.38rem; }
   .bottom-total { font-size: 3.15rem; }
   .bottom-total small { font-size: 1.02rem; }
-  .bottom-compare p { font-size: 1rem; }
+  .rel-tiles { gap: 8px; }
+  .rel-tile { padding: 11px 6px 10px; }
+  .rel-ref { font-size: 1.48rem; }
+  .rel-gap { font-size: 0.84rem; }
+  .rel-label { letter-spacing: 0.08em; font-size: 0.62rem; }
   .bottom-actions { flex-direction: column; align-items: stretch; }
   .bottom-actions .btn { width: 100%; }
   .exit-thanks { padding: 18px 16px; }
@@ -315,6 +319,100 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   .seg { grid-template-columns: 1fr; }
   select { font-size: 0.84rem; }
   .sticky-bar .btn-reset-top { display: none; }
+}
+
+/* Zentriertes Endergebnis mit Relation */
+.bottom-result-card .bottom-head {
+  justify-content: center;
+  text-align: center;
+}
+.bottom-result-card .bottom-head .card-title {
+  width: 100%;
+  justify-content: center;
+  text-align: center;
+}
+.bottom-total { text-align: center; }
+.bottom-compare { display: block; margin: 2px 0 18px; }
+.rel-tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.rel-tile {
+  min-width: 0;
+  text-align: center;
+  background: #F6F5F2;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 8px 11px;
+}
+.rel-tile.fly {
+  background: #FDF7F7;
+  border-color: rgba(184, 41, 47, 0.28);
+}
+.rel-label {
+  margin: 0;
+  font-size: 0.66rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.rel-tile.fly .rel-label { color: #B8292F; }
+.rel-ref {
+  margin: 5px 0 7px;
+  font-family: var(--serif);
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.rel-tile.fly .rel-ref { color: #B8292F; }
+.rel-gap {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--fir);
+}
+.rel-tile.fly .rel-gap { color: #B8292F; }
+.rel-pct {
+  margin: 3px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.rel-bars { display: grid; gap: 9px; }
+.rel-bar-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.rel-bar-top span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rel-track {
+  height: 8px;
+  background: #EDEFF1;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.rel-fill { height: 100%; border-radius: 99px; transition: width 0.25s ease; }
+.rel-bar.me .rel-fill { background: var(--fir); }
+.rel-bar.me .rel-bar-top { color: var(--fir); }
+.rel-bar.avg .rel-fill { background: var(--grey); }
+.rel-bar.fly .rel-fill { background: #B8292F; }
+.rel-bar.fly .rel-bar-top { color: #B8292F; }
+.copy-closing {
+  font-weight: 700;
+  text-align: center;
+  display: block;
+  margin-top: 10px;
 }
 </style>
 </head>
@@ -785,11 +883,40 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
   <section class="closing-result" id="bottomResult" aria-labelledby="bottomResultTitle">
     <div class="card result-card bottom-result-card">
-      <div class="card-head">
+      <div class="card-head bottom-head">
         <h2 class="card-title" id="bottomResultTitle">Ihr Endergebnis 2026</h2>
       </div>
       <p class="bottom-total"><span id="bottomTotalTonnes">9,50</span> <small>t CO₂e</small></p>
-      <div class="bottom-compare" id="bottomDiffText"></div>
+      <div class="bottom-compare" id="bottomDiffText">
+        <div class="rel-tiles">
+          <div class="rel-tile">
+            <p class="rel-label">Deutscher Schnitt</p>
+            <p class="rel-ref">9,8 t</p>
+            <p class="rel-gap" id="bottomAvgGap">0,30 t darunter</p>
+            <p class="rel-pct" id="bottomAvgPct">–3 %</p>
+          </div>
+          <div class="rel-tile fly">
+            <p class="rel-label">Vielflieger</p>
+            <p class="rel-ref">17,49 t</p>
+            <p class="rel-gap" id="bottomFlyGap">7,99 t darunter</p>
+            <p class="rel-pct" id="bottomFlyPct">–46 %</p>
+          </div>
+        </div>
+        <div class="rel-bars" aria-label="Relation zu den Richtwerten">
+          <div class="rel-bar me">
+            <div class="rel-bar-top"><span>Ihr Jahr</span><span id="bottomBarMeVal">9,50 t</span></div>
+            <div class="rel-track"><div class="rel-fill" id="bottomBarMe" style="width:51.7%"></div></div>
+          </div>
+          <div class="rel-bar avg">
+            <div class="rel-bar-top"><span>Deutscher Schnitt</span><span>9,8 t</span></div>
+            <div class="rel-track"><div class="rel-fill" id="bottomBarAvg" style="width:53.4%"></div></div>
+          </div>
+          <div class="rel-bar fly">
+            <div class="rel-bar-top"><span>Vielflieger</span><span>17,49 t</span></div>
+            <div class="rel-track"><div class="rel-fill" id="bottomBarFly" style="width:95.2%"></div></div>
+          </div>
+        </div>
+      </div>
       <p class="bottom-copy-label">Vorschau für X</p>
       <div class="copy-preview" id="bottomCopyPreview" aria-label="Vorschau des Kopiertextes für X"></div>
     </div>
@@ -1163,15 +1290,16 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
     var extras = [];
     if (res.fun.walkEffectiveKm > 0) {
-      extras.push(fmtInt(res.fun.walkEffectiveKm) + " km gelaufen (rund " + fmtInt(res.fun.walkSavedKg) + " kg gegenüber dem Auto gespart)");
+      extras.push(fmtInt(res.fun.walkEffectiveKm) + " km zu Fuß (" + fmtInt(res.fun.walkSavedKg) + " kg gespart)");
     }
     if (res.fun.plants > 0) {
-      extras.push(res.fun.plants + " Zimmerpflanzen bringen rechnerisch -" + fmt(res.fun.plantDiscountTonnes, 3) + " t botanischen Rabatt");
+      extras.push(res.fun.plants + " Zimmerpflanzen (-" + fmt(res.fun.plantDiscountTonnes, 3) + " t)");
     }
     if (extras.length > 0) {
-      lines.push("Randnotiz: " + extras.join(", ") + ".");
+      lines.push(extras.join(", ") + ".");
     }
-    return lines.join("\n");
+    lines.push("Leben ist mehr als mein CO₂-Abdruck.");
+    return lines.join("\n\n");
   }
 
   // Export für automatische Tests
@@ -1370,18 +1498,30 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
     // Kopiervorschau
     var xSummary = buildXSummary(res);
-    $("copyPreview").textContent = xSummary;
+    renderXPreview($("copyPreview"), xSummary);
     $("bottomTotalTonnes").textContent = fmt(res.total, 2);
-    $("bottomCopyPreview").textContent = xSummary;
+    renderXPreview($("bottomCopyPreview"), xSummary);
     var avgDiff = res.total - 9.8;
     var flyDiff = res.total - FLY_PROFILE;
     function gapText(diff) {
       if (Math.abs(diff) < 0.005) return "gleichauf";
       return fmt(Math.abs(diff), 2) + " t " + (diff < 0 ? "darunter" : "darüber");
     }
-    $("bottomDiffText").innerHTML =
-      "<p>Zum deutschen Schnitt von 9,8 t: <strong>" + gapText(avgDiff) + "</strong></p>" +
-      "<p>Zum Vielflieger mit <span class=\"fly-num\">" + fmt(FLY_PROFILE, 2) + " t</span>: <strong>" + gapText(flyDiff) + "</strong></p>";
+    function pctText(diff, base) {
+      if (Math.abs(diff) < 0.005) return "gleichauf";
+      var pct = Math.round(Math.abs(diff) / base * 100);
+      if (pct === 0) return "unter 1 %";
+      return (diff < 0 ? "–" : "+") + pct + " %";
+    }
+    $("bottomAvgGap").textContent = gapText(avgDiff);
+    $("bottomAvgPct").textContent = pctText(avgDiff, 9.8);
+    $("bottomFlyGap").textContent = gapText(flyDiff);
+    $("bottomFlyPct").textContent = pctText(flyDiff, FLY_PROFILE);
+    var bottomScale = Math.max(res.total, 9.8, FLY_PROFILE) * 1.05;
+    $("bottomBarMeVal").textContent = fmt(res.total, 2) + " t";
+    $("bottomBarMe").style.width = (res.total / bottomScale * 100).toFixed(1) + "%";
+    $("bottomBarAvg").style.width = (9.8 / bottomScale * 100).toFixed(1) + "%";
+    $("bottomBarFly").style.width = (FLY_PROFILE / bottomScale * 100).toFixed(1) + "%";
   }
 
   function zeroAll() {
@@ -1434,6 +1574,25 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
     if (!bottom) return;
     bottom.textContent = ok ? "Kopiert!" : "Bitte Text aus der Vorschau manuell markieren.";
     setTimeout(function () { bottom.textContent = ""; }, 3000);
+  }
+
+  function renderXPreview(el, text) {
+    if (!el) return;
+    var marker = "Leben ist mehr als mein CO₂-Abdruck.";
+    var idx = text.lastIndexOf(marker);
+    el.textContent = "";
+    if (idx < 0) {
+      el.textContent = text;
+      return;
+    }
+    el.appendChild(document.createTextNode(text.slice(0, idx)));
+    var span = document.createElement("span");
+    span.className = "copy-closing";
+    span.textContent = marker;
+    el.appendChild(span);
+    if (idx + marker.length < text.length) {
+      el.appendChild(document.createTextNode(text.slice(idx + marker.length)));
+    }
   }
 
   function copyResult() {
