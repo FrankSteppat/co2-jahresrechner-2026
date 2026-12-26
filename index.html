@@ -408,6 +408,9 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 .rel-bar.avg .rel-fill { background: var(--grey); }
 .rel-bar.fly .rel-fill { background: #B8292F; }
 .rel-bar.fly .rel-bar-top { color: #B8292F; }
+.rel-bar.frank .rel-fill { background: var(--gold); }
+.rel-bar.frank .rel-bar-top { color: var(--gold); }
+.rel-bar-top span:first-child { min-width: 0; }
 .copy-closing {
   font-weight: 700;
   text-align: center;
@@ -911,6 +914,10 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
             <div class="rel-bar-top"><span>Deutscher Schnitt</span><span>9,8 t</span></div>
             <div class="rel-track"><div class="rel-fill" id="bottomBarAvg" style="width:53.4%"></div></div>
           </div>
+          <div class="rel-bar frank" id="bottomBarFrankRow">
+            <div class="rel-bar-top"><span>Frank Steppat 2026</span><span>11,41 t</span></div>
+            <div class="rel-track"><div class="rel-fill" id="bottomBarFrank" style="width:62.1%"></div></div>
+          </div>
           <div class="rel-bar fly">
             <div class="rel-bar-top"><span>Vielflieger</span><span>17,49 t</span></div>
             <div class="rel-track"><div class="rel-fill" id="bottomBarFly" style="width:95.2%"></div></div>
@@ -1030,7 +1037,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
   // Optionaler Referenz-Hook für Frank Steppats eigenes Jahr 2026.
   // Sobald Franks eigene Werte feststehen, hier z. B. { total: 8.4, label: "Frank Steppats Jahr 2026" } eintragen.
-  var FRANK_2026_REF = null;
+  var FRANK_2026_REF = { total: 11.41, label: "Frank Steppat 2026" };
 
   // Beispielprofil "Vielflieger im Einsatz für das Klima": sparsamer Alltag 7,85 t ohne Flüge plus zwei Langstrecken
   // (je 3.440 kg) und zwei Mittelstrecken (je 1.380 kg), jeweils hin und zurück.
@@ -1517,11 +1524,15 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
     $("bottomAvgPct").textContent = pctText(avgDiff, 9.8);
     $("bottomFlyGap").textContent = gapText(flyDiff);
     $("bottomFlyPct").textContent = pctText(flyDiff, FLY_PROFILE);
-    var bottomScale = Math.max(res.total, 9.8, FLY_PROFILE) * 1.05;
+    var frankTotal = (FRANK_2026_REF && typeof FRANK_2026_REF.total === "number") ? FRANK_2026_REF.total : 0;
+    var bottomScale = Math.max(res.total, 9.8, FLY_PROFILE, frankTotal) * 1.05;
     $("bottomBarMeVal").textContent = fmt(res.total, 2) + " t";
     $("bottomBarMe").style.width = (res.total / bottomScale * 100).toFixed(1) + "%";
     $("bottomBarAvg").style.width = (9.8 / bottomScale * 100).toFixed(1) + "%";
     $("bottomBarFly").style.width = (FLY_PROFILE / bottomScale * 100).toFixed(1) + "%";
+    if (frankTotal > 0 && $("bottomBarFrank")) {
+      $("bottomBarFrank").style.width = (frankTotal / bottomScale * 100).toFixed(1) + "%";
+    }
   }
 
   function zeroAll() {
