@@ -1,0 +1,1442 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>CO2-Jahresrechner 2026 | Frank Steppat</title>
+<meta name="description" content="Wie viel CO2 hat mein Jahr 2026 verursacht? Interaktiver Jahresrechner nach dem Standard des Umweltbundesamtes. Lokal im Browser, keine Datenerhebung, kein Tracking."/>
+<meta property="og:title" content="CO2-Jahresrechner 2026 | Frank Steppat"/>
+<meta property="og:description" content="Jahresbilanz nach UBA-Standard, lokal im Browser ohne Tracking. Mit einem Klick das Ergebnis für die Kommentare auf X kopieren."/>
+<meta name="twitter:card" content="summary_large_image"/>
+<style>
+:root {
+  --bg: #FFFFFF;
+  --card: #F5F6F7;
+  --card-alt: #FFFFFF;
+  --text: #111214;
+  --muted: #4B515A;
+  --line: #DFE3E8;
+  --fir: #1E4638;
+  --fir-soft: rgba(30, 70, 56, 0.08);
+  --gold: #9E7028;
+  --gold-soft: rgba(158, 112, 40, 0.10);
+  --grey: #8B929B;
+  --fly: #B8292F;
+  --accent: #1E4638;
+  --accent-soft: rgba(30, 70, 56, 0.08);
+  --accent-border: rgba(30, 70, 56, 0.28);
+  --good: #1E4638;
+  --warn: #8A6526;
+  --high: #111214;
+  --bar-wohnen: #1E4638;
+  --bar-strom: #4F7566;
+  --bar-mobil: #B8893D;
+  --bar-essen: #7C8A80;
+  --bar-konsum: #A9AEB5;
+  --bar-oeff: #8B929B;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); }
+body {
+  min-height: 100vh;
+  font-family: var(--sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: var(--fir); text-decoration: underline; text-decoration-color: rgba(30,70,56,0.35); text-underline-offset: 2px; }
+a:hover { text-decoration-color: var(--fir); }
+:focus-visible { outline: 2px solid var(--fir); outline-offset: 2px; }
+
+/* #SteppatRiehle watermark, light and very fine */
+.bg-watermark { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; user-select: none; }
+.bg-watermark-pattern {
+  position: absolute; inset: -120px; opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='220' viewBox='0 0 420 220'%3E%3Cg transform='rotate(-14 210 110)'%3E%3Ctext x='24' y='120' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif' font-size='26' font-weight='700' letter-spacing='3' fill='%23B8893D'%3E%23SteppatRiehle%3C/text%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat; background-size: 420px 220px;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1120px; margin: 0 auto; padding: 34px 24px 64px; }
+
+/* Header */
+.site-head { padding: 0 0 22px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+.rubric { font-family: var(--sans); font-size: 0.76rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 10px; }
+h1 { font-family: var(--serif); font-weight: 400; font-size: 2.35rem; line-height: 1.18; margin: 0 0 12px; letter-spacing: -0.01em; color: var(--text); max-width: 880px; }
+.sub { color: var(--muted); font-size: 1.02rem; margin: 0 0 16px; max-width: 820px; }
+.privacy {
+  display: inline-flex; align-items: flex-start; gap: 10px;
+  margin: 0; padding: 10px 14px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--text); font-size: 0.88rem;
+}
+.privacy strong { color: var(--fir); font-weight: 700; }
+.privacy .lock { flex-shrink: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--fir); margin-top: 7px; }
+
+/* Leitgedanke */
+.leitgedanke {
+  margin: 30px 0 0; padding: 26px 30px;
+  border-top: 2px solid var(--gold); border-bottom: 1px solid var(--line);
+  background: transparent;
+}
+.leitgedanke p { font-family: var(--serif); font-size: 1.32rem; line-height: 1.5; margin: 0; color: var(--text); max-width: 900px; }
+.leitgedanke .lg-label { font-family: var(--sans); font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); font-weight: 700; margin: 0 0 8px; }
+
+/* Layout */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 28px; align-items: start; }
+.inputs-col { min-width: 0; grid-column: 1; grid-row: 1; }
+.side-col { position: sticky; top: 20px; min-width: 0; grid-column: 2; grid-row: 1; }
+
+/* Mobile sticky header (hidden on desktop) */
+.sticky-bar { display: none; }
+
+/* Buttons */
+.btn {
+  appearance: none; border: 1px solid #C9CED4; background: #FFFFFF; color: var(--text);
+  font: inherit; font-size: 0.86rem; font-weight: 600; padding: 9px 14px; border-radius: 6px; cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.btn:hover { background: var(--card); border-color: var(--grey); }
+.btn-primary { background: var(--fir); color: #FFFFFF; border-color: var(--fir); }
+.btn-primary:hover { background: #17382C; border-color: #17382C; }
+.btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px 20px; margin: 0 0 16px; }
+.card-fun { background: #FFFFFF; border: 1px solid var(--line); border-left: 3px solid var(--gold); }
+.card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.card-title { font-family: var(--serif); font-size: 1.18rem; font-weight: 400; margin: 0; display: flex; align-items: center; gap: 9px; color: var(--text); }
+.cat-dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+.acc .card-sum, .acc .fun-badge { margin-left: auto; }
+.card-sum { font-size: 0.95rem; font-weight: 700; color: var(--fir); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card-desc { color: var(--muted); font-size: 0.87rem; margin: -4px 0 14px; }
+
+/* Result card */
+.result-card { background: #FFFFFF; border: 1px solid var(--line); border-top: 3px solid var(--fir); box-shadow: 0 1px 2px rgba(17,18,20,0.03), 0 8px 24px rgba(17,18,20,0.04); padding: 20px 22px 18px; }
+.result-card .card-head { margin-bottom: 14px; }
+.result-card .card-sum { color: var(--gold); font-size: 0.74rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.kpis { display: grid; grid-template-columns: 1.25fr 1fr; gap: 10px; margin: 0 0 12px; }
+.kpi { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.kpi.me { border-color: rgba(30,70,56,0.30); background: var(--fir-soft); }
+.kpi-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.kpi-val { font-family: var(--serif); font-size: 2.6rem; font-weight: 400; letter-spacing: -0.02em; line-height: 1.05; margin-top: 4px; font-variant-numeric: tabular-nums; color: var(--fir); }
+.kpi:not(.me) .kpi-val { font-size: 2rem; color: var(--text); margin-top: 10px; }
+.kpi-val small { font-family: var(--sans); font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+.compare-text { font-size: 0.88rem; color: var(--text); }
+
+.scale { margin: 6px 0 14px; }
+.scale h3 { font-family: var(--serif); font-weight: 400; font-size: 1.05rem; margin: 0 0 10px; }
+.sc-row { margin: 0 0 11px; }
+.sc-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.86rem; font-weight: 600; }
+.sc-top span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sc-track { height: 10px; background: #EDEFF1; border-radius: 2px; overflow: hidden; margin: 5px 0 3px; }
+.sc-fill { height: 100%; border-radius: 2px; background: #B9BFC6; transition: width 0.25s ease; }
+.sc-row.me .sc-fill { background: var(--fir); }
+.sc-row.me .sc-top { color: var(--fir); }
+.sc-row.avg .sc-fill { background: var(--grey); }
+.sc-row.vegan .sc-fill { background: #B9BFC6; }
+.sc-row.goal .sc-fill { background: #D3D7DC; }
+.sc-row.fly .sc-fill { background: var(--fly); }
+.sc-row.fly .sc-top { color: var(--fly); }
+.sc-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+.ref-box { margin-top: 10px; padding: 9px 12px; border-radius: 6px; background: var(--gold-soft); border: 1px dashed rgba(158,112,40,0.5); font-size: 0.84rem; color: var(--text); }
+
+/* Category chart */
+.chart-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 700; margin: 4px 0 8px; }
+.chart { display: flex; flex-direction: column; gap: 7px; margin: 0 0 16px; }
+.chart-row { display: grid; grid-template-columns: 128px 1fr 52px; gap: 10px; align-items: center; font-size: 0.8rem; }
+.chart-label { color: var(--text); }
+.chart-track { height: 8px; background: #EDEFF1; border-radius: 2px; overflow: hidden; }
+.chart-fill { height: 100%; border-radius: 2px; transition: width 0.2s ease; min-width: 2px; }
+.chart-val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted); }
+
+.result-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.copy-status { font-size: 0.82rem; color: var(--fir); min-height: 1.2em; flex-basis: 100%; }
+.copy-status:empty { display: none; }
+.copy-preview { margin-top: 12px; padding: 11px 12px; border-radius: 6px; background: var(--card); border: 1px solid var(--line); font-size: 0.8rem; color: #2B2F35; white-space: pre-wrap; word-break: break-word; }
+
+/* Form controls */
+.field { margin: 0 0 14px; }
+.field:last-child { margin-bottom: 0; }
+.field-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; }
+label { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+.field-hint { font-size: 0.78rem; color: var(--muted); margin: 4px 0 0; }
+.num-input {
+  width: 108px; padding: 6px 9px; border-radius: 6px; border: 1px solid #C9CED4; background: #FFFFFF; color: var(--text);
+  font: inherit; font-size: 0.9rem; font-variant-numeric: tabular-nums; text-align: right;
+}
+.num-input:focus, select:focus { outline: none; border-color: var(--fir); box-shadow: 0 0 0 3px var(--fir-soft); }
+select { width: 100%; padding: 9px 11px; border-radius: 6px; border: 1px solid #C9CED4; background: #FFFFFF; color: var(--text); font: inherit; font-size: 0.9rem; }
+input[type="range"] { width: 100%; accent-color: var(--fir); cursor: pointer; margin: 2px 0; }
+input[type="checkbox"] { accent-color: var(--fir); width: 16px; height: 16px; }
+.input-row { display: flex; align-items: center; gap: 10px; }
+.input-row input[type="range"] { flex: 1; min-width: 0; }
+.unit-tag { font-size: 0.8rem; color: var(--muted); min-width: 44px; font-variant-numeric: tabular-nums; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #E9EBEE; padding: 4px; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 14px; }
+.seg button { appearance: none; border: 1px solid transparent; background: transparent; color: var(--muted); font: inherit; font-size: 0.82rem; font-weight: 600; padding: 7px 8px; border-radius: 5px; cursor: pointer; }
+.seg button.active { background: #FFFFFF; color: var(--fir); border-color: rgba(30,70,56,0.35); }
+
+.fun-badge { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold); background: var(--gold-soft); border: 1px solid rgba(158,112,40,0.35); padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.fun-box { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 13px; margin-top: 10px; }
+.fun-stat { font-size: 1rem; font-weight: 700; color: var(--text); margin: 0 0 4px; font-variant-numeric: tabular-nums; }
+.fun-note { font-size: 0.84rem; color: var(--muted); margin: 0; }
+
+/* Sources */
+details.sources { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; margin-top: 28px; }
+details.sources summary { cursor: pointer; font-family: var(--serif); font-weight: 400; font-size: 1.15rem; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+details.sources summary::-webkit-details-marker { display: none; }
+details.sources summary::after { content: "+"; font-family: var(--sans); font-size: 1.3rem; color: var(--gold); }
+details.sources[open] summary::after { content: "\2212"; }
+.src-body { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.85rem; color: #2B2F35; }
+.src-body h3 { font-family: var(--serif); font-weight: 400; font-size: 1rem; color: var(--text); margin: 16px 0 6px; }
+.src-body ul { margin: 0 0 10px; padding-left: 18px; }
+.src-body li { margin-bottom: 5px; }
+
+/* Impressum */
+.legal { margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.legal-card { background: #FFFFFF; border: 1px solid var(--line); border-radius: 10px; padding: 16px 20px; font-size: 0.88rem; }
+.legal-card h2 { font-family: var(--serif); font-weight: 400; font-size: 1.08rem; margin: 0 0 8px; }
+.legal-card p { margin: 0 0 6px; color: var(--text); }
+.legal-card .muted { color: var(--muted); font-size: 0.82rem; }
+
+footer { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 0.8rem; color: var(--muted); text-align: center; }
+footer .wm { color: var(--gold); font-weight: 700; }
+
+.hidden { display: none !important; }
+.c-good { color: var(--fir); }
+.c-warn { color: var(--warn); }
+.c-high { color: var(--text); }
+
+.acc .card-head { cursor: pointer; user-select: none; }
+.acc .card-head::after { content: "\25BE"; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; margin-left: 2px; transition: transform .15s; align-self: center; }
+.acc.collapsed .card-head::after { transform: rotate(-90deg); }
+.acc.collapsed > :not(.card-head) { display: none; }
+.acc.collapsed .card-head { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
+.acc-tools { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+
+/* Tablet and smartphone: single column, compact sticky live header */
+@media (min-width: 900px) {
+  .side-col { max-height: calc(100vh - 40px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 2px; }
+}
+@media (max-width: 899px) {
+  .wrap { padding: 64px 16px 48px; }
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .side-col { position: static; grid-column: 1; grid-row: 1; }
+  .inputs-col { grid-column: 1; grid-row: 2; }
+  h1 { font-size: 1.75rem; }
+  .site-head { margin-bottom: 18px; }
+  .leitgedanke { padding: 20px 4px; margin-top: 22px; }
+  .leitgedanke p { font-size: 1.14rem; }
+  .legal { grid-template-columns: 1fr; }
+  .sticky-bar {
+    display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    background: rgba(255,255,255,0.97); border-bottom: 1px solid var(--line);
+    padding: 8px 14px; padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+  .sticky-inner { display: flex; justify-content: space-between; align-items: center; gap: 8px; width: 100%; }
+  .sticky-left { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .sticky-total { font-family: var(--serif); font-size: 1.35rem; color: var(--fir); font-variant-numeric: tabular-nums; line-height: 1; }
+  .sticky-unit { font-size: 0.74rem; color: var(--muted); }
+  .sticky-diff { font-size: 0.72rem; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); white-space: nowrap; }
+  .sticky-actions { display: flex; gap: 6px; flex-shrink: 0; }
+}
+@media (max-width: 600px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .grid-3 { grid-template-columns: 1fr 1fr; }
+  .chart-row { grid-template-columns: 112px 1fr 50px; font-size: 0.78rem; }
+  .num-input { width: 92px; }
+  .card { padding: 16px 14px; }
+  .result-card { padding: 16px 14px; }
+  .kpi-val { font-size: 2.2rem; }
+  .kpi:not(.me) .kpi-val { font-size: 1.7rem; }
+  .seg { grid-template-columns: 1fr; }
+  select { font-size: 0.84rem; }
+  .sticky-bar .btn-reset-top { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="bg-watermark" aria-hidden="true"><div class="bg-watermark-pattern"></div></div>
+
+<div class="sticky-bar" id="stickyBar" aria-live="polite">
+  <div class="sticky-inner">
+    <div class="sticky-left">
+      <span class="sticky-total" id="stickyTotal">9,59</span>
+      <span class="sticky-unit">t CO2e/Jahr</span>
+      <span class="sticky-diff" id="stickyDiff">Im Schnitt</span>
+    </div>
+    <div class="sticky-actions">
+      <button type="button" class="btn btn-primary btn-sm" id="btnCopyTop">Für X kopieren</button>
+      <button type="button" class="btn btn-sm" id="btnZeroTop" title="Alle eigenen Eingaben auf 0">Null</button>
+      <button type="button" class="btn btn-sm btn-reset-top" id="btnResetTop" title="Auf deutsche Mittelwerte zurücksetzen">Reset</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="site-head">
+    <p class="rubric">Zwischen den Jahren | Frank Steppat</p>
+    <h1>Das war mein Jahr 2026: Der persönliche CO₂&#8209;Jahresrechner</h1>
+    <p class="sub">Wie viel Treibhausgas hat mein Alltag in diesem Jahr verursacht? Gerechnet nach dem Standard des Umweltbundesamtes. Ein kleiner Blick auf Atmen und Zimmerpflanzen steht klar getrennt daneben.</p>
+    <p class="privacy"><span class="lock" aria-hidden="true"></span><span><strong>Lokal im Browser, keine Datenerhebung, kein Tracking.</strong> Es werden keine Eingaben gespeichert und keine Cookies gesetzt. Die Vorbelegung entspricht dem deutschen Durchschnitt.</span></p>
+  </header>
+
+  <div class="layout">
+    <div class="side-col">
+      <!-- ERGEBNISBOX -->
+      <section class="card result-card" id="resultCard">
+        <div class="card-head">
+          <h2 class="card-title">Ihre Jahresbilanz 2026</h2>
+          <span class="card-sum">UBA-Standard</span>
+        </div>
+        <div class="kpis">
+          <div class="kpi me"><div class="kpi-label">Ihr Wert 2026</div><div class="kpi-val"><span id="totalTonnes">9,59</span> <small>t</small></div></div>
+          <div class="kpi"><div class="kpi-label">Deutscher Schnitt</div><div class="kpi-val">9,8 <small>t</small></div></div>
+        </div>
+        <p class="compare-text" id="compareText" style="margin:0 0 14px"></p>
+        <div class="scale">
+          <h3>Wo stehen Sie?</h3>
+          <div class="sc-row me"><div class="sc-top"><span>Ihr Jahr 2026</span><span id="scMeVal">9,59 t</span></div><div class="sc-track"><div class="sc-fill" id="scMe"></div></div><div class="sc-sub">Live aus Ihren Eingaben.</div></div>
+          <div class="sc-row vegan"><div class="sc-top"><span>Veganer im sonst normalen Alltag</span><span>9,1 t</span></div><div class="sc-track"><div class="sc-fill" id="scVegan"></div></div><div class="sc-sub">Der Teller spart rund 0,7 t. Heizung und Auto rechnen ungerührt weiter.</div></div>
+          <div class="sc-row avg"><div class="sc-top"><span>Deutscher Schnitt</span><span>9,8 t</span></div><div class="sc-track"><div class="sc-fill" id="scAvg"></div></div><div class="sc-sub">Umweltbundesamt, Stand 2025/2026.</div></div>
+          <div class="sc-row fly"><div class="sc-top"><span>Vielflieger im Einsatz für das Klima</span><span id="scFlyVal">17,49 t</span></div><div class="sc-track"><div class="sc-fill" id="scFly"></div></div><div class="sc-sub">Beispielprofil: ein sparsamer Alltag mit 7,85 t ohne Flüge, dazu zwei Langstrecken und zwei Mittelstrecken, jeweils hin und zurück (zusammen 9,64 t).</div></div>
+          <div class="sc-row goal"><div class="sc-top"><span>„Die Welt retten wollen“</span><span>unter 1 t</span></div><div class="sc-track"><div class="sc-fill" id="scGoal"></div></div><div class="sc-sub">Klimaverträglich laut Umweltbundesamt: deutlich unter 1 t pro Kopf und Jahr. Allein der feste Infrastruktur-Sockel liegt schon bei 1,10 t, bevor das erste Licht brennt.</div></div>
+        </div>
+        <div class="ref-box hidden" id="frankRefBox"></div>
+
+        <p class="chart-title">Aufteilung nach sechs Bereichen</p>
+        <div class="chart" id="barChart" aria-label="Aufteilung nach sechs Bereichen"></div>
+
+        <div class="result-actions">
+          <button type="button" class="btn btn-primary" id="btnCopyMain">Ergebnis für X kopieren</button>
+          <button type="button" class="btn" id="btnZeroMain">Alles auf Null</button>
+          <button type="button" class="btn" id="btnResetMain">Auf Mittelwerte zurücksetzen</button>
+          <span class="copy-status" id="copyStatus" role="status"></span>
+        </div>
+        <div class="copy-preview" id="copyPreview" aria-label="Vorschau des Kopiertextes für X"></div>
+      </section>
+    </div>
+
+    <div class="inputs-col">
+  <div class="acc-tools"><button type="button" class="btn btn-sm" id="btnAccAll">Alle öffnen</button></div>
+  <!-- 1. WOHNEN UND HEIZEN -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-wohnen)"></span>1. Wohnen und Heizen</h2>
+      <span class="card-sum" id="sumWohnen">1,75 t</span>
+    </div>
+    <p class="card-desc">Wohnfläche und Heizenergie werden automatisch durch die Zahl der Personen im Haushalt geteilt.</p>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="persons">Personen im Haushalt</label>
+        <input class="num-input" type="number" id="personsNum" min="1" max="6" step="1" value="2"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="persons" min="1" max="6" step="1" value="2"/>
+        <span class="unit-tag">Pers.</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="heatType">Heizungsart</label>
+      <select id="heatType">
+        <option value="gas" selected>Erdgas (234 g CO2e/kWh inkl. Vorkette)</option>
+        <option value="oil">Heizöl (311 g CO2e/kWh bzw. 3,11 kg/Liter)</option>
+        <option value="district">Fernwärme, deutscher Schnitt (285 g CO2e/kWh inkl. Netzverluste)</option>
+        <option value="heatpump">Wärmepumpe, JAZ 3,4 (119 g/kWh im Strommix, 12 g mit Ökostrom)</option>
+        <option value="pellets">Holz / Pellets (35 g CO2e/kWh, ohne biogenes CO2)</option>
+        <option value="electric">Stromdirektheizung / Nachtspeicher (406 g CO2e/kWh)</option>
+      </select>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="Eingabemodus Heizung">
+      <button type="button" id="modeEstimate" class="active">Nach Wohnfläche &amp; Baujahr schätzen</button>
+      <button type="button" id="modeExact">Exakter Verbrauch von der Abrechnung</button>
+    </div>
+
+    <div id="heatEstimateWrap">
+      <div class="field">
+        <div class="field-top">
+          <label for="livingArea">Wohnfläche gesamt (Haushalt)</label>
+          <input class="num-input" type="number" id="livingAreaNum" min="15" max="400" step="1" value="98"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="livingArea" min="15" max="300" step="1" value="98"/>
+          <span class="unit-tag">m²</span>
+        </div>
+        <p class="field-hint" id="areaPerPersonHint">Entspricht 49,0 m² pro Person (deutscher Schnitt laut UBA: 49,2 m²).</p>
+      </div>
+
+      <div class="field">
+        <label for="buildingAge">Baujahr / Dämmstandard</label>
+        <select id="buildingAge">
+          <option value="175">Altbau unsaniert, vor 1979 (ca. 175 kWh/m²/Jahr)</option>
+          <option value="145" selected>Bestand 1979 bis 1995 (ca. 145 kWh/m²/Jahr)</option>
+          <option value="110">Teilsaniert / Baujahr 1996 bis 2009 (ca. 110 kWh/m²/Jahr)</option>
+          <option value="70">Neubau ab 2010 (ca. 70 kWh/m²/Jahr)</option>
+          <option value="40">Effizienzhaus / Passivhausstandard (ca. 40 kWh/m²/Jahr)</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="heatExactWrap" class="hidden">
+      <div class="field">
+        <div class="field-top">
+          <label for="heatExactVal" id="heatExactLabel">Jahresverbrauch Heizung (gesamter Haushalt)</label>
+          <input class="num-input" type="number" id="heatExactNum" min="0" max="60000" step="100" value="14200"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="heatExact" min="0" max="40000" step="100" value="14200"/>
+          <span class="unit-tag" id="heatExactUnit">kWh</span>
+        </div>
+        <p class="field-hint" id="heatExactHint">Bei Heizöl direkt in Litern eingeben (1 Liter entspricht rund 10 kWh), sonst in kWh laut Jahresabrechnung.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. STROM -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-strom)"></span>2. Strom</h2>
+      <span class="card-sum" id="sumStrom">0,59 t</span>
+    </div>
+    <p class="card-desc">Deutscher Strommix 2025 laut UBA: 406 g CO2e/kWh inklusive Vorketten (344 g CO2 direkt). Der Verbrauch wird automatisch durch die Zahl der Personen im Haushalt geteilt. Heizstrom für Wärmepumpe oder Stromdirektheizung gehört in Bereich 1. Ladestrom fürs Elektroauto steckt schon in den gefahrenen Kilometern in Bereich 3. Beides bitte hier nicht erneut eintragen.</p>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="elecKwh">Jahresstromverbrauch (gesamter Haushalt)</label>
+        <input class="num-input" type="number" id="elecKwhNum" min="0" max="15000" step="50" value="2900"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="elecKwh" min="0" max="10000" step="50" value="2900"/>
+        <span class="unit-tag">kWh</span>
+      </div>
+      <p class="field-hint" id="elecPerPersonHint">Entspricht 1.450 kWh pro Person.</p>
+    </div>
+
+    <div class="field">
+      <label for="elecTariff">Stromtarif</label>
+      <select id="elecTariff">
+        <option value="mix" selected>Deutscher Strommix (406 g CO2e/kWh inkl. Vorkette)</option>
+        <option value="green">Zertifizierter Ökostrom (40 g CO2e/kWh inkl. Vorkette)</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 3. MOBILITÄT -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-mobil)"></span>3. Mobilität</h2>
+      <span class="card-sum" id="sumMobil">2,04 t</span>
+    </div>
+    <p class="card-desc">Auto, Bahn und ÖPNV laut UBA TREMOD 6.71B (Bezugsjahr 2024, inkl. Energie-Vorkette, ohne Fahrzeugherstellung). Flüge pro Person in der Economy Class, inklusive Nicht-CO2-Effekte (Kondensstreifen, Stickoxide, Wasserdampf). Details zum Faktor stehen in den Quellen.</p>
+
+    <div class="field">
+      <label for="carType">Auto: Antriebsart</label>
+      <select id="carType">
+        <option value="petrol" selected>Benziner (165 g CO2e/Pkm)</option>
+        <option value="diesel">Diesel (175 g CO2e/Pkm)</option>
+        <option value="hybrid">Hybrid (111 g CO2e/Pkm)</option>
+        <option value="ev">Elektroauto im deutschen Strommix (70 g CO2e/Pkm)</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="carKm">Gefahrene Autokilometer in 2026 (persönlich)</label>
+        <input class="num-input" type="number" id="carKmNum" min="0" max="80000" step="250" value="9000"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="carKm" min="0" max="40000" step="250" value="9000"/>
+        <span class="unit-tag">km</span>
+      </div>
+      <p class="field-hint">Ihre eigenen Kilometer im Auto, als Fahrer oder Mitfahrer. Die UBA-Werte gelten pro Personenkilometer bei durchschnittlich 1,4 Insassen.</p>
+    </div>
+    <div class="field">
+      <label for="carOcc">Besetzung im Auto</label>
+      <select id="carOcc">
+        <option value="1.4">Meist allein unterwegs (UBA-Wert mal 1,4)</option>
+        <option value="1" selected>Durchschnitt, 1,4 Personen (UBA-Wert)</option>
+        <option value="0.7">Meist zu zweit (UBA-Wert mal 0,7)</option>
+        <option value="0.4667">Meist zu dritt oder mehr (UBA-Wert mal 0,47)</option>
+      </select>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-top">
+          <label for="trainKm">Bahn Fernverkehr</label>
+          <input class="num-input" type="number" id="trainKmNum" min="0" max="50000" step="100" value="1500"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="trainKm" min="0" max="20000" step="100" value="1500"/>
+          <span class="unit-tag">km</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="transitKm">ÖPNV / Nahverkehr</label>
+          <input class="num-input" type="number" id="transitKmNum" min="0" max="30000" step="100" value="1500"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="transitKm" min="0" max="15000" step="100" value="1500"/>
+          <span class="unit-tag">km</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="flightShort">Kurzstrecke (Hin &amp; Rück)</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="flightShort" min="0" max="30" step="1" value="1"/>
+        <p class="field-hint">ca. 435 kg pro Person (rund 1.500 km)</p>
+      </div>
+      <div class="field">
+        <label for="flightMed">Mittelstrecke (Hin &amp; Rück)</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="flightMed" min="0" max="20" step="1" value="0"/>
+        <p class="field-hint">ca. 1.380 kg pro Person (rund 6.000 km)</p>
+      </div>
+      <div class="field">
+        <label for="flightLong">Langstrecke (Hin &amp; Rück)</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="flightLong" min="0" max="15" step="1" value="0"/>
+        <p class="field-hint">ca. 3.440 kg pro Person (rund 16.000 km)</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. ERNÄHRUNG -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-essen)"></span>4. Ernährung</h2>
+      <span class="card-sum" id="sumEssen">1,60 t</span>
+    </div>
+    <p class="card-desc">Orientiert an der UBA-/IFEU-Datenbasis (deutscher Durchschnitt: 1,6 t CO2e/Jahr).</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="dietStyle">Ernährungsweise</label>
+        <select id="dietStyle">
+          <option value="0">Bereich überspringen (0 t, nicht mitgerechnet)</option>
+          <option value="2.1">Viel Fleisch, täglich (2,1 t/Jahr)</option>
+          <option value="1.6" selected>Gemischt, Durchschnitt (1,6 t/Jahr)</option>
+          <option value="1.3">Wenig Fleisch, 1 bis 2 Mal/Woche (1,3 t/Jahr)</option>
+          <option value="1.1">Vegetarisch (1,1 t/Jahr)</option>
+          <option value="0.9">Vegan (0,9 t/Jahr)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="foodHabit">Umgang mit Lebensmitteln</label>
+        <select id="foodHabit">
+          <option value="0.9">Regional, saisonal und kaum Abfall (-10 %)</option>
+          <option value="1" selected>Normaler Einkauf (0 %)</option>
+          <option value="1.12">Häufig Fertigware, Flugware oder Reste (+12 %)</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. KONSUM UND ALLTAG -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-konsum)"></span>5. Konsum und Alltag</h2>
+      <span class="card-sum" id="sumKonsum">2,51 t</span>
+    </div>
+    <p class="card-desc">Kleidung, Möbel, Dienstleistungen und Freizeit bilden den Sockel; neue Geräte, Reisen und Haustiere kommen gezielt hinzu.</p>
+
+    <div class="grid-2">
+      <div class="field">
+        <label for="consLevel">Allgemeines Konsumniveau</label>
+        <select id="consLevel">
+          <option value="0">Bereich überspringen (0 t, nicht mitgerechnet)</option>
+          <option value="1.5">Sparsam / minimalistisch (1,50 t)</option>
+          <option value="2.35" selected>Durchschnittlich (2,35 t)</option>
+          <option value="3.4">Gehoben / viel Einkauf &amp; Freizeit (3,40 t)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="orrToggle">Öffentlich-rechtlichen Rundfunk (ARD/ZDF) mitrechnen?</label>
+        <label style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" id="orrToggle"/> ÖRR mit einrechnen</label>
+        <p class="field-hint">Gezahlt wird er sowieso. Hier entscheiden Sie selbst, ob Ihr Anteil an ARD und ZDF mit in Ihre Bilanz zählt. <span id="orrHint"></span></p>
+        <p class="field-hint">Die 1,08 kg beruhen auf unterschiedlichen Berichtsjahren: ARD aus dem Nachhaltigkeitsbericht 2023 mit den Zahlen für 2022, ZDF für 2025. Deutschlandradio ist nicht enthalten. Scope 3 ist bei beiden Sendern nur teilweise erfasst.</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Haustiere im Haushalt (Anzahl)</label>
+      <div class="grid-2" style="margin-top:8px">
+        <div><label for="petCat" style="font-size:.8rem;color:var(--muted)">Katzen (390 kg/Jahr)</label><input class="num-input" style="width:100%;margin-top:4px" type="number" id="petCat" min="0" max="20" step="1" value="0"/></div>
+        <div><label for="petSmall" style="font-size:.8rem;color:var(--muted)">Kleine Hunde, um 7,5 kg (375 kg)</label><input class="num-input" style="width:100%;margin-top:4px" type="number" id="petSmall" min="0" max="20" step="1" value="0"/></div>
+        <div><label for="petMed" style="font-size:.8rem;color:var(--muted)">Mittlere Hunde, um 15 kg (630 kg)</label><input class="num-input" style="width:100%;margin-top:4px" type="number" id="petMed" min="0" max="20" step="1" value="0"/></div>
+        <div><label for="petLarge" style="font-size:.8rem;color:var(--muted)">Große Hunde, um 30 kg (1.056 kg)</label><input class="num-input" style="width:100%;margin-top:4px" type="number" id="petLarge" min="0" max="20" step="1" value="0"/></div>
+      </div>
+      <p class="field-hint" id="petHint">Die Tierbilanz wird durch die Personen im Haushalt geteilt.</p>
+    </div>
+
+    <div class="grid-3">
+      <div class="field">
+        <label for="newPhone">Neue Smartphones 2026</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="newPhone" min="0" max="10" step="1" value="0"/>
+        <p class="field-hint">60 kg je Gerät</p>
+      </div>
+      <div class="field">
+        <label for="newLaptop">Neue Laptops / Tablets</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="newLaptop" min="0" max="10" step="1" value="0"/>
+        <p class="field-hint">250 kg je Gerät</p>
+      </div>
+      <div class="field">
+        <label for="newTv">Neue TVs / Monitore</label>
+        <input class="num-input" style="width:100%;margin-top:6px" type="number" id="newTv" min="0" max="10" step="1" value="0"/>
+        <p class="field-hint">400 kg je Gerät</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-top">
+          <label for="parcels">Online-Pakete im Jahr</label>
+          <input class="num-input" type="number" id="parcelsNum" min="0" max="500" step="5" value="30"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="parcels" min="0" max="250" step="5" value="30"/>
+          <span class="unit-tag">Stück</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-top">
+          <label for="hotelNights">Hotelübernachtungen 2026</label>
+          <input class="num-input" type="number" id="hotelNightsNum" min="0" max="150" step="1" value="7"/>
+        </div>
+        <div class="input-row">
+          <input type="range" id="hotelNights" min="0" max="60" step="1" value="7"/>
+          <span class="unit-tag">Nächte</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. ÖFFENTLICHE INFRASTRUKTUR -->
+  <section class="card acc">
+    <div class="card-head">
+      <h2 class="card-title"><span class="cat-dot" style="background:var(--bar-oeff)"></span>6. Öffentliche Infrastruktur (fester Sockel)</h2>
+      <span class="card-sum">1,10 t</span>
+    </div>
+    <p class="card-desc" style="margin-bottom:0">Straßen und Schulen gehören dazu. Auch Krankenhäuser und Verwaltung zählen mit. Diesen Grundsockel von 1,10 Tonnen pro Kopf und Jahr schlägt das Umweltbundesamt jedem Menschen in Deutschland fest zu. So bleibt die Bilanz ehrlich.</p>
+  </section>
+
+  <!-- AUGENZWINKERN-BLOCK -->
+  <section class="card card-fun acc">
+    <div class="card-head">
+      <h2 class="card-title">Leben, Laufen, Zimmerpflanzen</h2>
+      <span class="fun-badge">Mit Augenzwinkern</span>
+    </div>
+    <p class="card-desc">Dieser Abschnitt verändert Ihre seriöse UBA-Hauptbilanz ausdrücklich nicht. Er liefert aber Zahlen außerhalb jedes Behördenformulars.</p>
+
+    <!-- Gelaufene Kilometer -->
+    <div class="field">
+      <div class="field-top">
+        <label for="walkKm">Gelaufene Kilometer 2026 (Handy-App)</label>
+        <input class="num-input" type="number" id="walkKmNum" min="0" max="10000" step="50" value="1200"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="walkKm" min="0" max="5000" step="50" value="1200"/>
+        <span class="unit-tag">km</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="field-top">
+        <label for="walkBonus">Zuschlag „Schritte ohne Smartphone“</label>
+        <input class="num-input" type="number" id="walkBonusNum" min="0" max="50" step="5" value="10"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="walkBonus" min="0" max="40" step="5" value="10"/>
+        <span class="unit-tag">%</span>
+      </div>
+      <div class="fun-box" id="walkResultBox"></div>
+    </div>
+
+    <!-- Atmen -->
+    <div class="field">
+      <label>Ihr Lebenszeichen: Menschliches Atmen</label>
+      <div class="fun-box">
+        <p class="fun-stat">ca. 347 kg CO2 pro Jahr (rund 0,95 kg am Tag)</p>
+        <p class="fun-note">Methodisch zählt das nicht in die Klimabilanz: Es gehört zum natürlichen, kurzfristigen biogenen Kreislauf, weil das CO2 kurz zuvor über Ihre Nahrung aus der Luft gebunden wurde. Rechnerisches Einsparpotenzial: 100 %, ärztlich allerdings nicht empfohlen.</p>
+      </div>
+    </div>
+
+    <!-- Zimmerpflanzen -->
+    <div class="field">
+      <div class="field-top">
+        <label for="plants">Ihre Zimmerpflanzen (Bonuspunkte-Check)</label>
+        <input class="num-input" type="number" id="plantsNum" min="0" max="500" step="1" value="10"/>
+      </div>
+      <div class="input-row">
+        <input type="range" id="plants" min="0" max="100" step="1" value="10"/>
+        <span class="unit-tag">Stück</span>
+      </div>
+      <div class="fun-box" id="plantResultBox"></div>
+    </div>
+
+    <!-- Kleine Alltagsextras -->
+    <div class="field" style="margin-top:16px">
+      <label>Kleine Alltagsextras (reiner Schmunzel-Blick, im Hauptwert bereits enthalten)</label>
+      <div class="grid-3" style="margin-top:8px">
+        <div>
+          <label for="coffeeDay" style="font-size:0.8rem;color:var(--muted)">Kaffee / Tag (Tassen)</label>
+          <input class="num-input" style="width:100%;margin-top:4px" type="number" id="coffeeDay" min="0" max="20" step="1" value="2"/>
+        </div>
+        <div>
+          <label for="drinksWeek" style="font-size:0.8rem;color:var(--muted)">Wein oder Bier / Woche</label>
+          <input class="num-input" style="width:100%;margin-top:4px" type="number" id="drinksWeek" min="0" max="50" step="1" value="3"/>
+        </div>
+        <div>
+          <label for="streamWeek" style="font-size:0.8rem;color:var(--muted)">Streaming / Woche (Std.)</label>
+          <input class="num-input" style="width:100%;margin-top:4px" type="number" id="streamWeek" min="0" max="100" step="1" value="10"/>
+        </div>
+        <div>
+          <label for="tvWeek" style="font-size:.8rem;color:var(--muted)">Klassisches Fernsehen / Woche (Std.)</label>
+          <input class="num-input" style="width:100%;margin-top:4px" type="number" id="tvWeek" min="0" max="100" step="1" value="14"/>
+        </div>
+      </div>
+      <div class="fun-box" id="extrasResultBox"></div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label for="fireworks">Silvester-Böller-Regler</label>
+      <select id="fireworks" style="margin-top:6px">
+        <option value="0" selected>0: Kein Feuerwerk (nur Sektkorken)</option>
+        <option value="1">1: Kleines Paket (Wunderkerzen und ein paar Raketen)</option>
+        <option value="2">2: Ordentliche Batterie für die Straße</option>
+        <option value="3">3: Jahresend-Artillerie</option>
+      </select>
+      <div class="fun-box" id="fireResultBox"></div>
+    </div>
+  </section>
+    </div>
+  </div>
+
+  <section class="leitgedanke" aria-label="Leitgedanke">
+    <p class="lg-label">Leitgedanke</p>
+    <p>„Für mich ist CO₂ kein Endgegner. Leben hinterlässt Spuren. Niemand rettet die Welt mit dem Verbot eines normalen Lebens.“</p>
+  </section>
+  <!-- QUELLEN UND RECHENWEG -->
+  <details class="sources">
+    <summary>Quellen und Rechenweg (32 geprüfte Quellen)</summary>
+    <div class="src-body">
+      <p>Der Rechner bildet eine konsumbasierte Pro-Kopf-Bilanz nach dem Standard des Umweltbundesamtes (UBA-CO2-Rechner, Datenstand 2025, Jahresupdate 25.03.2026) ab. Alle Angaben verstehen sich in Tonnen bzw. Kilogramm CO2-Äquivalenten (CO2e) inklusive Vorketten sowie Nicht-CO2-Höhenwirkung im Luftverkehr.</p>
+
+      <h3>Deutscher Durchschnitt und öffentlicher Sockel</h3>
+      <ul>
+        <li>Deutscher Schnitt: <strong>9,8 t CO2e/Jahr</strong> (erstmalig unter 10 Tonnen); fester Grundsockel öffentliche Infrastruktur: <strong>1,10 t/Jahr</strong>.</li>
+        <li>Rundung: Bereiche und Summe werden auf zwei Nachkommastellen angezeigt. Gerechnet wird mit ungerundeten Werten, deshalb kann die Summe der angezeigten Bereiche um wenige Hundertstel Tonnen von der Gesamtsumme abweichen.</li>
+        <li><a href="https://www.umweltbundesamt.de/themen/uba-co2-rechner-jetzt-auch-fuer-haushalte-einfach" target="_blank" rel="noopener">UBA (25.03.2026): Jahresupdate UBA-CO2-Rechner</a></li>
+        <li><a href="https://www.umweltbundesamt.de/service/uba-fragen/wie-hoch-sind-die-treibhausgasemissionen-pro-person" target="_blank" rel="noopener">UBA: Treibhausgasemissionen pro Person und klimaverträglicher Zielwert (deutlich unter 1 t)</a></li>
+        <li><a href="https://uba.co2-rechner.de/de_DE/about" target="_blank" rel="noopener">UBA: Über den CO2-Rechner (Methodik)</a></li>
+        <li><a href="https://www.umweltbundesamt.de/publikationen/der-uba-co2-rechner-fuer-privatpersonen-0" target="_blank" rel="noopener">UBA: Hintergrundinformationen zum UBA-CO2-Rechner</a></li>
+      </ul>
+
+      <h3>Wohnen, Heizen und Strom</h3>
+      <ul>
+        <li>Wohnfläche Schnitt 2024: 49,2 m²/Person. Heizfaktoren je kWh Endenergie (Heizwert) inkl. Vorkette, abgeleitet aus der UBA-Tabelle „Umweltkosten der Wärmeerzeugung“ (07/2026, Klimakosten bei 345 €/t CO2e): Erdgas 234 g/kWh, Heizöl 311 g/kWh (3,11 kg/l bei 10 kWh/l), Fernwärme 285 g/kWh inkl. Netzverluste, Holz/Pellets 35 g/kWh (ohne biogenes CO2). Wärmepumpe (JAZ 3,4): 406 g ÷ 3,4 = 119 g/kWh Wärme im Strommix bzw. 12 g/kWh mit Ökostrom; Stromdirektheizung 406 g/kWh. Gasabrechnungen nennen kWh nach Brennwert; der Rechner rechnet sie mit dem Faktor 0,903 auf den Heizwert um.</li>
+        <li>Strommix Deutschland 2025 (UBA März 2026): <strong>406 g CO2e/kWh</strong> inkl. Vorketten (344 g CO2/kWh direkt); zertifizierter Ökostrom: 40 g CO2e/kWh inkl. Vorkette.</li>
+        <li><a href="https://www.umweltbundesamt.de/daten/private-haushalte-konsum/wohnen/wohnflaeche" target="_blank" rel="noopener">UBA: Wohnfläche pro Kopf in Deutschland</a></li>
+        <li><a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Umwelt/UGR/private-haushalte/Tabellen/raumwaerme-haushalte.html" target="_blank" rel="noopener">Destatis: Energie für Raumwärme nach Haushaltsgrößenklassen</a></li>
+        <li><a href="https://www.umweltbundesamt.de/en/publikationen/co2-emission-factors-for-fossil-fuels-0" target="_blank" rel="noopener">UBA: CO2 Emission Factors for Fossil Fuels</a></li>
+        <li><a href="https://www.umweltbundesamt.de/system/files/medien/384/bilder/dateien/4_Tab_Umweltkost-Waermeerzeug_2026-07-06_0.pdf" target="_blank" rel="noopener">UBA (07/2026): Umweltkosten der Wärmeerzeugung (PDF)</a></li>
+        <li><a href="https://www.umweltbundesamt.de/themen/co2-emissionen-pro-kilowattstunde-strom-2025-nur" target="_blank" rel="noopener">UBA (23.03.2026): CO2-Emissionen pro kWh Strom 2025</a></li>
+        <li><a href="https://www.umweltbundesamt.de/system/files/medien/11850/publikationen/2026-03/16_2026_CC.pdf" target="_blank" rel="noopener">UBA (03/2026): Spezifische THG-Emissionen Strommix 1990 bis 2025 (PDF)</a></li>
+        <li><a href="https://www.umweltbundesamt.de/publikationen/emissionsbilanz-erneuerbarer-energietrager-2025" target="_blank" rel="noopener">UBA: Emissionsbilanz erneuerbarer Energieträger 2025</a></li>
+        <li><a href="https://www.destatis.de/DE/Themen/Gesellschaft-Umwelt/Umwelt/UGR/private-haushalte/Tabellen/stromverbrauch-haushalte.html" target="_blank" rel="noopener">Destatis: Stromverbrauch privater Haushalte</a></li>
+      </ul>
+
+      <h3>Haustiere, Fernsehen, ARD/ZDF und Silvester</h3>
+      <ul>
+        <li>Haustiere pro Tier und Jahr, geteilt durch die Personen im Haushalt: Katze 390 kg (ESU-services 2019, Standardkatze 4,2 kg). Hunde nach TU Berlin 2020: 7,5 kg schwer, 3 t in 8 Lebensjahren = 375 kg; 15 kg, 8,2 t in 13 Jahren = 630 kg; 30 kg, 19 t in 18 Jahren = 1.056 kg. Der Konsumsockel enthält bereits einen kleinen Durchschnittsanteil für Haustiere (laut UBA rund 1 % der Pro-Kopf-Bilanz). Bei Tierhaltern überzeichnet der Rechner deshalb um höchstens rund 0,1 t.</li>
+        <li><a href="https://www.mdpi.com/2071-1050/12/8/3394" target="_blank" rel="noopener">TU Berlin (Yavor, Lehmann, Finkbeiner 2020): Environmental Impacts of a Pet Dog</a></li>
+        <li><a href="https://esu-services.ch/fileadmin/download/annaheim-2019-%C3%96kobilanz-Haustiere.pdf" target="_blank" rel="noopener">ESU-services (Annaheim, Meili, Jungbluth 2019): Ökobilanz Haustiere (PDF, Katze S. 27)</a></li>
+        <li>Fernsehen: eigene Rechnung, 0,1 kWh je Stunde mal 406 g/kWh = rund 41 g CO2e je Stunde. Video-Streaming: 36 g CO2 je Stunde, zentrale IEA-Schätzung für 2019 (globaler Schnitt, Rechenzentrum, Netz und Endgerät). Borderstep nennt für Full HD mit großem Endgerät 100 bis 175 g je Stunde.</li>
+        <li><a href="https://www.carbonbrief.org/factcheck-what-is-the-carbon-footprint-of-streaming-video-on-netflix/" target="_blank" rel="noopener">Carbon Brief / IEA (2020): CO2-Fußabdruck von Video-Streaming (36 g je Stunde)</a></li>
+        <li>ARD 2022: 81.663,83 t CO2e (Scope 1 und 2 plus erfasster Scope 3), ZDF 2025: 8.917 t CO2e. Zusammen 90.580,83 t, geteilt durch rund 83,5 Mio. Einwohner (Destatis, Ende 2025): rund 1,08 kg pro Kopf und Jahr.</li>
+        <li><a href="https://www.destatis.de/DE/Presse/Pressemitteilungen/2026/06/PD26_203_124.html" target="_blank" rel="noopener">Destatis (06/2026): Bevölkerung Ende 2025 rund 83,5 Millionen</a></li>
+        <li><a href="https://www.ard.de/die-ard/ARD-Nachhaltigkeitsbericht-2023-100.pdf" target="_blank" rel="noopener">ARD-Nachhaltigkeitsbericht 2023 (PDF, Seite 53)</a></li>
+        <li><a href="https://www.zdf.de/unternehmen/verantwortung/nachhaltigkeit-dnk-entsprechenserklaerung-umwelt-104.html" target="_blank" rel="noopener">ZDF: DNK-Entsprechenserklärung Umwelt (8.917 t CO2e 2025)</a></li>
+        <li><a href="https://www.borderstep.de/2020/07/13/videostreamingenergiebedarf-und-co2-emissionen/" target="_blank" rel="noopener">Borderstep Institut: Videostreaming, Energiebedarf und CO2</a></li>
+        <li><a href="https://www.umweltbundesamt.de/themen/luft/luftschadstoffe/feinstaub/feinstaub-durch-silvesterfeuerwerk" target="_blank" rel="noopener">UBA: Feinstaub durch Silvesterfeuerwerk</a></li>
+        <li><a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/silvester-ohne-viel-schall-rauch-ins-neue-jahr" target="_blank" rel="noopener">UBA: Silvester ohne (viel) Schall und Rauch</a></li>
+      </ul>
+
+      <h3>Mobilität</h3>
+      <ul>
+        <li>UBA TREMOD 6.71B (Bezugsjahr 2024): Pkw Schnitt 164 g/Pkm (Benzin 165 g, Diesel 175 g, Hybrid 111 g, Elektro 70 g), Bahn Fernverkehr 26 g/Pkm, ÖPNV 59 g/Pkm als ungewichteter Mittelwert ((44 + 42 + 90) ÷ 3 = 58,7 g; Nahverkehrsbahn 44 g, Stadt-/U-Bahn 42 g, Linienbus Nahverkehr 90 g), Flug Inland/Kurzstrecke 290 g/Pkm inkl. Nicht-CO2-Effekte (UBA-Gewichtungsfaktor EWF 1,5).</li>
+        <li>Flüge pro Person, Economy, hin und zurück: Kurzstrecke rund 1.500 km mal 290 g = 435 kg (UBA TREMOD). Mittelstrecke rund 6.000 km mal rund 230 g = 1.380 kg und Langstrecke rund 16.000 km mal rund 215 g = 3.440 kg sind eigene Richtwerte. Die Wissenschaft beziffert die Nicht-CO2-Wirkung je nach Methode unterschiedlich: Der UBA-CO2-Rechner verdreifacht die direkten Emissionen ab Flugkilometer 401, der UBA-Umwelttipp nennt für die Malediven hin und zurück rund 2,2 t. Die Richtwerte liegen zwischen beiden Ansätzen. Nach dem vorsichtigeren UBA-Beispiel liegt eine Langstrecke bei rund 2,2 statt 3,4 t.</li>
+        <li>Systemgrenze Verkehr: Energie inklusive Vorkette, ohne Herstellung von Fahrzeugen und Infrastruktur. Das Elektroauto rechnet laut TREMOD immer mit dem deutschen Strommix, auch bei Ökostromtarif.</li>
+        <li><a href="https://www.umweltbundesamt.de/bild/vergleich-der-durchschnittlichen-emissionen-0" target="_blank" rel="noopener">UBA: Vergleich der Emissionen einzelner Verkehrsmittel (2024)</a></li>
+        <li><a href="https://www.umweltbundesamt.de/system/files/medien/366/bilder/dateien/vtv_2024_pv_tab_pdf.pdf" target="_blank" rel="noopener">UBA TREMOD 6.71B: Tabelle Personenverkehr 2024 (PDF)</a></li>
+        <li><a href="https://www.umweltbundesamt.de/themen/verkehr/emissionsdaten" target="_blank" rel="noopener">UBA: Emissionsdaten im Verkehr</a></li>
+        <li><a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/flugreisen-moeglichst-vermeiden-alternativen-nutzen" target="_blank" rel="noopener">UBA: Flugreisen und Klimawirkung</a></li>
+        <li><a href="https://www.umweltbundesamt.de/publikationen/klimawirkung-des-luftverkehrs" target="_blank" rel="noopener">UBA: Klimawirkung des Luftverkehrs</a></li>
+      </ul>
+
+      <h3>Ernährung, Konsum und Sonderblock</h3>
+      <ul>
+        <li>Ernährung: am UBA/IFEU-Durchschnitt von 1,6 t kalibrierte Stufen von 0,9 t (vegan) bis 2,1 t (viel Fleisch); die Zu- und Abschläge für den Einkauf (-10 % / +12 %) sind eigene Annahmen. Konsumstufen 1,50 / 2,35 / 3,40 t: am UBA-Schnitt für sonstigen Konsum (2,5 t) kalibrierte Richtwerte. Dazu kommen Einzelgeräte, Pakete (0,5 kg), Hotel (20 kg/Nacht) und Haustiere (TU Berlin / ESU-services: 375 bis 1.056 kg/Jahr).</li>
+        <li>Atmen: 0,95 kg CO2/Tag = 347 kg/Jahr (biogen, nicht in der Bilanz). Zimmerpflanze: rund 0,4 kg CO2/Jahr bei Wachstum (Referenz Waldbaum: ca. 10 bis 12,5 kg/Jahr).</li>
+        <li><a href="https://www.umweltbundesamt.de/themen/uba-co2-rechner-neue-details-beim-konsumverhalten" target="_blank" rel="noopener">UBA: Konsumverhalten im UBA-CO2-Rechner</a></li>
+        <li><a href="https://www.umweltbundesamt.de/umwelttipps-fuer-den-alltag/elektrogeraete/smartphones-tablets" target="_blank" rel="noopener">UBA: Smartphones und Tablets</a></li>
+        <li><a href="https://www.umweltbundesamt.de/themen/massnahmenpaket-fuer-klimafreundlicheren" target="_blank" rel="noopener">UBA: Klimabilanz im Onlinehandel</a></li>
+        <li><a href="https://www.umweltbundesamt.de/presse/pressemitteilungen/video-streaming-art-der-datenuebertragung" target="_blank" rel="noopener">UBA: Klimabilanz von Video-Streaming</a></li>
+        <li><a href="https://www.nasa.gov/ochmo-tb-004-carbon-dioxide-2/" target="_blank" rel="noopener">NASA OCHMO-TB-004: Menschliche CO2-Produktion</a></li>
+        <li><a href="https://www.waldkulturerbe.de/service/wissenswertes/wissenswertes-detail/klimaschuetzer-wald-und-holz" target="_blank" rel="noopener">Waldkulturerbe: CO2-Speicherung von Bäumen (Referenz)</a></li>
+      </ul>
+    </div>
+  </details>
+
+  <section class="legal" id="impressum-datenschutz" aria-label="Impressum und Datenschutz">
+    <div class="legal-card">
+      <h2>Impressum</h2>
+      <p><strong>Verantwortlich für den Inhalt:</strong> Frank Steppat</p>
+      <p><strong>Kontakt:</strong> <a href="mailto:frank.r.steppat@gmail.com">frank.r.steppat@gmail.com</a></p>
+    </div>
+    <div class="legal-card">
+      <h2>Datenschutz</h2>
+      <p><strong>Lokal im Browser, keine Datenerhebung, kein Tracking.</strong></p>
+      <p class="muted">Der Rechner setzt keine Cookies und lädt keine externen Skripte. Alle Eingaben bleiben in Ihrem Browser und werden nirgends gespeichert oder übertragen.</p>
+    </div>
+  </section>
+
+  <footer>
+    Erstellt von Frank Steppat · <span class="wm">#SteppatRiehle</span> · Datenbasis: Umweltbundesamt und Destatis (Stand 2026) · Lokal im Browser, keine Datenerhebung, kein Tracking.
+  </footer>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  // Optionaler Referenz-Hook für Frank Steppats eigenes Jahr 2026.
+  // Sobald Franks eigene Werte feststehen, hier z. B. { total: 8.4, label: "Frank Steppats Jahr 2026" } eintragen.
+  var FRANK_2026_REF = null;
+
+  // Beispielprofil "Vielflieger im Einsatz für das Klima": sparsamer Alltag 7,85 t ohne Flüge plus zwei Langstrecken
+  // (je 3.440 kg) und zwei Mittelstrecken (je 1.380 kg), jeweils hin und zurück.
+  var FLY_PROFILE = 7.85 + (2 * 3440 + 2 * 1380) / 1000;
+
+  var FACTORS = {
+    germanAvg: 9.8,
+    publicInfra: 1.10,
+    elec: {
+      mix: 0.406,   // kg CO2e/kWh (UBA 16_2026_CC.pdf, 2025 inkl. Vorkette)
+      green: 0.040  // kg CO2e/kWh (Ökostrom inkl. Vorkette)
+    },
+    heat: {
+      gas: 0.234,      // kg CO2e/kWh Endenergie (Heizwert) inkl. Vorkette, abgeleitet aus UBA-Umweltkosten Wärme 07/2026 (8,07 ct / 345 €/t)
+      oil: 0.311,      // kg CO2e/kWh Endenergie (= 3,11 kg pro Liter), UBA 07/2026 (10,73 ct / 345 €/t)
+      district: 0.285, // kg CO2e/kWh inkl. Netzverluste, UBA 07/2026 (9,82 ct / 345 €/t)
+      pellets: 0.035,  // kg CO2e/kWh Biomasse, ohne biogenes CO2, UBA 07/2026 (1,20 ct / 345 €/t)
+      electric: 0.406, // kg CO2e/kWh Strommix
+      heatpumpJaz: 3.4 // JAZ Luft-Wärmepumpe
+    },
+    car: {
+      petrol: 0.165, // kg CO2e/Pkm (UBA TREMOD 6.71B, 2024)
+      diesel: 0.175,
+      hybrid: 0.111,
+      ev: 0.070,
+      avg: 0.164     // Vergleichswert für gelaufene km
+    },
+    train: 0.026,      // kg CO2e/Pkm
+    transit: 0.059,    // kg CO2e/Pkm, ungewichteter Mittelwert (44 + 42 + 90) / 3 = 58,7 g
+    flights: {
+      short: 435,      // kg CO2e je Hin- und Rückflug
+      med: 1380,
+      long: 3440
+    },
+    items: {
+      phone: 60,       // kg CO2e
+      laptop: 250,
+      tv: 400,
+      parcel: 0.5,
+      hotel: 20
+    },
+    fun: {
+      breathKgYear: 347, // 0,95 kg/Tag * 365
+      plantKgYear: 0.4,  // 400 g CO2/Jahr pro wachsende Zimmerpflanze
+      coffeeKg: 0.07,
+      drinkKg: 0.25,
+      streamKg: 0.036,
+      tvKg: 0.041,        // 0,1 kWh je Stunde (TV-Gerät ca. 100 W) x 406 g/kWh, eigene Rechnung
+      fireworksKg: [0, 0.1, 0.5, 2.0] // grobe eigene Schätzung CO2 je Stufe, UBA thematisiert Feinstaub
+    }
+  };
+
+  // ARD 2022 (Scope 1: 24.524,57 t + Scope 2: 23.773,00 t + erfasster Scope 3: 33.366,26 t = 81.663,83 t)
+  // plus ZDF 2025 (8.917 t), geteilt durch rund 83,5 Mio. Einwohner (Destatis, Ende 2025)
+  var ORR_KG_PER_HEAD = (81663.83 + 8917) * 1000 / 83500000;
+
+  var DEFAULTS = {
+    persons: 2,
+    heatMode: "estimate",
+    heatType: "gas",
+    livingArea: 98,
+    buildingAge: 145,
+    heatExact: 14200,
+    elecKwh: 2900,
+    elecTariff: "mix",
+    carType: "petrol",
+    carKm: 9000,
+    carOcc: "1",
+    trainKm: 1500,
+    transitKm: 1500,
+    flightShort: 1,
+    flightMed: 0,
+    flightLong: 0,
+    dietStyle: "1.6",
+    foodHabit: "1",
+    consLevel: "2.35",
+    petCat: 0, petSmall: 0, petMed: 0, petLarge: 0, orr: false, tvWeek: 14, fireworks: "0",
+    newPhone: 0,
+    newLaptop: 0,
+    newTv: 0,
+    parcels: 30,
+    hotelNights: 7,
+    walkKm: 1200,
+    walkBonus: 10,
+    plants: 10,
+    coffeeDay: 2,
+    drinksWeek: 3,
+    streamWeek: 10
+  };
+
+  function clampNum(v, min, max, fallback) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return fallback;
+    if (n < min) return min;
+    if (n > max) return max;
+    return n;
+  }
+
+  function fmt(n, digits) {
+    return n.toFixed(digits).replace(".", ",");
+  }
+
+  function fmtInt(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  }
+
+  function petsKg(state) {
+    // Katze: ESU-services 2019 (390 kg/Jahr). Hunde: TU Berlin 2020 (7,5 kg: 3 t in 8 Jahren; 15 kg: 8,2 t in 13 Jahren; 30 kg: 19 t in 18 Jahren)
+    return clampNum(state.petCat, 0, 50, 0) * 390 + clampNum(state.petSmall, 0, 50, 0) * 375 +
+      clampNum(state.petMed, 0, 50, 0) * 630 + clampNum(state.petLarge, 0, 50, 0) * 1056;
+  }
+
+  function compute(state) {
+    var persons = clampNum(state.persons, 1, 12, 1);
+    var elecFactor = FACTORS.elec[state.elecTariff] || FACTORS.elec.mix;
+
+    // 1. Wohnen & Heizen (in t CO2e/Jahr pro Person)
+    var heatKwhHousehold = 0;
+    if (state.heatMode === "exact") {
+      var exactVal = clampNum(state.heatExact, 0, 200000, 0);
+      if (state.heatType === "oil") heatKwhHousehold = exactVal * 10;          // Liter -> kWh (Heizwert)
+      else if (state.heatType === "gas") heatKwhHousehold = exactVal * 0.903; // Abrechnung in kWh Brennwert -> Heizwert
+      else heatKwhHousehold = exactVal;
+    } else {
+      var area = clampNum(state.livingArea, 0, 2000, 0);
+      var spec = clampNum(state.buildingAge, 10, 400, 145);
+      heatKwhHousehold = area * spec;
+    }
+
+    var heatFactor;
+    if (state.heatType === "heatpump") {
+      // Schätzmodus: Wärmebedarf / JAZ. Exaktmodus: Eingabe ist bereits der Zählerstrom der Wärmepumpe.
+      heatFactor = state.heatMode === "exact" ? elecFactor : elecFactor / FACTORS.heat.heatpumpJaz;
+    } else if (state.heatType === "electric") {
+      heatFactor = elecFactor;
+    } else {
+      heatFactor = FACTORS.heat[state.heatType] || FACTORS.heat.gas;
+    }
+    var wohnen = (heatKwhHousehold / persons) * heatFactor / 1000;
+
+    // 2. Strom (in t CO2e/Jahr pro Person)
+    var elecKwh = clampNum(state.elecKwh, 0, 100000, 0);
+    var strom = (elecKwh / persons) * elecFactor / 1000;
+
+    // 3. Mobilität (in t CO2e/Jahr)
+    var carFactor = FACTORS.car[state.carType] || FACTORS.car.petrol;
+    var carKm = clampNum(state.carKm, 0, 200000, 0);
+    var trainKm = clampNum(state.trainKm, 0, 200000, 0);
+    var transitKm = clampNum(state.transitKm, 0, 200000, 0);
+    var fShort = clampNum(state.flightShort, 0, 100, 0);
+    var fMed = clampNum(state.flightMed, 0, 100, 0);
+    var fLong = clampNum(state.flightLong, 0, 100, 0);
+    var mobil = (
+      carKm * carFactor * clampNum(state.carOcc, 0.2, 1.4, 1) +
+      trainKm * FACTORS.train +
+      transitKm * FACTORS.transit +
+      fShort * FACTORS.flights.short +
+      fMed * FACTORS.flights.med +
+      fLong * FACTORS.flights.long
+    ) / 1000;
+
+    // 4. Ernährung (in t CO2e/Jahr)
+    var essen = clampNum(state.dietStyle, 0, 4.0, 1.6) * clampNum(state.foodHabit, 0.5, 2.0, 1.0);
+
+    // 5. Konsum & Alltag (in t CO2e/Jahr)
+    var consBase = clampNum(state.consLevel, 0, 10, 2.35);
+    var itemsKg =
+      clampNum(state.newPhone, 0, 50, 0) * FACTORS.items.phone +
+      clampNum(state.newLaptop, 0, 50, 0) * FACTORS.items.laptop +
+      clampNum(state.newTv, 0, 50, 0) * FACTORS.items.tv +
+      clampNum(state.parcels, 0, 2000, 0) * FACTORS.items.parcel +
+      clampNum(state.hotelNights, 0, 365, 0) * FACTORS.items.hotel +
+      petsKg(state) / persons;
+    if (state.orr) itemsKg += ORR_KG_PER_HEAD;
+    var konsum = consBase + itemsKg / 1000;
+
+    // 6. Öffentliche Infrastruktur (fester Sockel)
+    var oeff = FACTORS.publicInfra;
+
+    var total = wohnen + strom + mobil + essen + konsum + oeff;
+    var diffTonnes = total - FACTORS.germanAvg;
+    var diffPct = (diffTonnes / FACTORS.germanAvg) * 100;
+
+    var categories = [
+      { key: "wohnen", label: "Wohnen & Heizen", value: wohnen, color: "var(--bar-wohnen)" },
+      { key: "strom", label: "Strom", value: strom, color: "var(--bar-strom)" },
+      { key: "mobil", label: "Mobilität", value: mobil, color: "var(--bar-mobil)" },
+      { key: "essen", label: "Ernährung", value: essen, color: "var(--bar-essen)" },
+      { key: "konsum", label: "Konsum & Alltag", value: konsum, color: "var(--bar-konsum)" },
+      { key: "oeff", label: "Öffentl. Infrastruktur", value: oeff, color: "var(--bar-oeff)" }
+    ];
+
+    var biggest = categories[0];
+    for (var i = 1; i < categories.length; i++) {
+      if (categories[i].value > biggest.value) biggest = categories[i];
+    }
+
+    // Sonderblock (fließt NICHT in total ein)
+    var walkKm = clampNum(state.walkKm, 0, 50000, 0);
+    var walkBonus = clampNum(state.walkBonus, 0, 100, 0);
+    var walkEffectiveKm = walkKm * (1 + walkBonus / 100);
+    var walkSavedKg = walkEffectiveKm * FACTORS.car.avg;
+
+    var plants = clampNum(state.plants, 0, 10000, 0);
+    var plantDiscountTonnes = (plants * FACTORS.fun.plantKgYear) / 1000;
+    var plantsForBreath = Math.ceil(FACTORS.fun.breathKgYear / FACTORS.fun.plantKgYear);
+
+    var coffeeKgYear = clampNum(state.coffeeDay, 0, 50, 0) * 365 * FACTORS.fun.coffeeKg;
+    var drinksKgYear = clampNum(state.drinksWeek, 0, 200, 0) * 52 * FACTORS.fun.drinkKg;
+    var streamKgYear = clampNum(state.streamWeek, 0, 168, 0) * 52 * FACTORS.fun.streamKg;
+    var tvKgYear = clampNum(state.tvWeek, 0, 168, 0) * 52 * FACTORS.fun.tvKg;
+    var fireKg = FACTORS.fun.fireworksKg[clampNum(state.fireworks, 0, 3, 0)] || 0;
+
+    return {
+      total: total,
+      diffTonnes: diffTonnes,
+      diffPct: diffPct,
+      categories: categories,
+      biggest: biggest,
+      areaPerPerson: clampNum(state.livingArea, 0, 2000, 0) / persons,
+      elecPerPerson: elecKwh / persons,
+      fun: {
+        walkEffectiveKm: walkEffectiveKm,
+        walkSavedKg: walkSavedKg,
+        breathKgYear: FACTORS.fun.breathKgYear,
+        plants: plants,
+        plantDiscountTonnes: plantDiscountTonnes,
+        plantsForBreath: plantsForBreath,
+        coffeeKgYear: coffeeKgYear,
+        drinksKgYear: drinksKgYear,
+        streamKgYear: streamKgYear,
+        tvKgYear: tvKgYear,
+        fireKg: fireKg,
+        petsHouseholdKg: petsKg(state),
+        petsMineKg: petsKg(state) / persons,
+        persons: persons,
+        orrKg: state.orr ? ORR_KG_PER_HEAD : 0,
+        extrasTotalKg: coffeeKgYear + drinksKgYear + streamKgYear + tvKgYear
+      }
+    };
+  }
+
+  function buildXSummary(res) {
+    var lines = [];
+    var absPct = Math.abs(Math.round(res.diffPct));
+    var cmp;
+    if (absPct <= 2) {
+      cmp = "knapp am deutschen Schnitt von 9,8 t";
+    } else if (res.diffPct < 0) {
+      cmp = absPct + " % unter dem deutschen Schnitt von 9,8 t";
+    } else {
+      cmp = absPct + " % über dem deutschen Schnitt von 9,8 t";
+    }
+
+    lines.push("Meine CO2-Jahresbilanz 2026: " + fmt(res.total, 2) + " Tonnen CO2e (" + cmp + ").");
+    lines.push("Größter Posten: " + res.biggest.label + " mit " + fmt(res.biggest.value, 2) + " t.");
+
+    var extras = [];
+    if (res.fun.walkEffectiveKm > 0) {
+      extras.push(fmtInt(res.fun.walkEffectiveKm) + " km gelaufen (rund " + fmtInt(res.fun.walkSavedKg) + " kg gegenüber dem Auto gespart)");
+    }
+    if (res.fun.plants > 0) {
+      extras.push(res.fun.plants + " Zimmerpflanzen bringen rechnerisch -" + fmt(res.fun.plantDiscountTonnes, 3) + " t botanischen Rabatt");
+    }
+    if (extras.length > 0) {
+      lines.push("Randnotiz: " + extras.join(", ") + ".");
+    }
+    return lines.join("\n");
+  }
+
+  // Export für automatische Tests
+  if (typeof window !== "undefined") {
+    window.CO2Calc = {
+      DEFAULTS: DEFAULTS,
+      FACTORS: FACTORS,
+      FRANK_2026_REF: FRANK_2026_REF,
+      compute: compute,
+      buildXSummary: buildXSummary
+    };
+  }
+
+  if (typeof document === "undefined") return;
+
+  var currentHeatMode = DEFAULTS.heatMode;
+
+  function $(id) { return document.getElementById(id); }
+
+  function bindRangePair(rangeId, numId) {
+    var r = $(rangeId);
+    var n = $(numId);
+    if (!r || !n) return;
+    r.addEventListener("input", function () {
+      n.value = r.value;
+      updateUI();
+    });
+    n.addEventListener("input", function () {
+      r.value = n.value;
+      updateUI();
+    });
+  }
+
+  function readState() {
+    return {
+      persons: $("personsNum").value,
+      heatMode: currentHeatMode,
+      heatType: $("heatType").value,
+      livingArea: $("livingAreaNum").value,
+      buildingAge: $("buildingAge").value,
+      heatExact: $("heatExactNum").value,
+      elecKwh: $("elecKwhNum").value,
+      elecTariff: $("elecTariff").value,
+      carType: $("carType").value,
+      carKm: $("carKmNum").value,
+      carOcc: $("carOcc").value,
+      trainKm: $("trainKmNum").value,
+      transitKm: $("transitKmNum").value,
+      flightShort: $("flightShort").value,
+      flightMed: $("flightMed").value,
+      flightLong: $("flightLong").value,
+      dietStyle: $("dietStyle").value,
+      foodHabit: $("foodHabit").value,
+      consLevel: $("consLevel").value,
+      petCat: $("petCat").value, petSmall: $("petSmall").value, petMed: $("petMed").value, petLarge: $("petLarge").value,
+      orr: $("orrToggle").checked, tvWeek: $("tvWeek").value, fireworks: $("fireworks").value,
+      newPhone: $("newPhone").value,
+      newLaptop: $("newLaptop").value,
+      newTv: $("newTv").value,
+      parcels: $("parcelsNum").value,
+      hotelNights: $("hotelNightsNum").value,
+      walkKm: $("walkKmNum").value,
+      walkBonus: $("walkBonusNum").value,
+      plants: $("plantsNum").value,
+      coffeeDay: $("coffeeDay").value,
+      drinksWeek: $("drinksWeek").value,
+      streamWeek: $("streamWeek").value
+    };
+  }
+
+  function applyHeatMode(mode) {
+    currentHeatMode = mode;
+    $("modeEstimate").classList.toggle("active", mode === "estimate");
+    $("modeExact").classList.toggle("active", mode === "exact");
+    $("heatEstimateWrap").classList.toggle("hidden", mode !== "estimate");
+    $("heatExactWrap").classList.toggle("hidden", mode !== "exact");
+  }
+
+  function syncHeatExactUnit() {
+    var ht = $("heatType").value;
+    var isOil = ht === "oil";
+    $("heatExactUnit").textContent = isOil ? "Liter" : "kWh";
+    $("heatExactLabel").textContent = isOil
+      ? "Jahresverbrauch Heizöl in Litern (Haushalt)"
+      : (ht === "heatpump" ? "Stromverbrauch der Wärmepumpe in kWh (Haushalt)"
+        : (ht === "electric" ? "Heizstrom in kWh (Haushalt)" : "Jahresverbrauch Heizung in kWh (Haushalt)"));
+    $("heatExactHint").textContent = isOil
+      ? "Heizöl in Litern eingeben (1 Liter entspricht rund 10 kWh)."
+      : (ht === "gas" ? "kWh laut Gasabrechnung (Brennwert). Der Rechner rechnet sie auf den Heizwert um (Faktor 0,903)."
+        : (ht === "heatpump" ? "Strom laut Wärmepumpenzähler. Die JAZ steckt in diesem Wert bereits, deshalb wird hier nicht erneut durch 3,4 geteilt."
+          : "kWh laut Jahresabrechnung."));
+  }
+
+  function updateUI() {
+    syncHeatExactUnit();
+    var state = readState();
+    var res = compute(state);
+
+    $("totalTonnes").textContent = fmt(res.total, 2);
+    $("stickyTotal").textContent = fmt(res.total, 2);
+    $("scMeVal").textContent = fmt(res.total, 2) + " t";
+    var scMax = Math.max(res.total, 9.8, FLY_PROFILE) * 1.05;
+    $("scMe").style.width = (res.total / scMax * 100).toFixed(1) + "%";
+    $("scAvg").style.width = (9.8 / scMax * 100).toFixed(1) + "%";
+    $("scVegan").style.width = (9.1 / scMax * 100).toFixed(1) + "%";
+    $("scGoal").style.width = (1.0 / scMax * 100).toFixed(1) + "%";
+  $("scFly").style.width = (FLY_PROFILE / scMax * 100).toFixed(1) + "%";
+
+    var roundedPct = Math.round(res.diffPct);
+    var absPct = Math.abs(roundedPct);
+    var diffEl = $("stickyDiff");
+    diffEl.classList.remove("c-good", "c-warn", "c-high");
+    if (absPct <= 2) {
+      diffEl.textContent = (res.diffPct < 0 ? "-" : "+") + Math.abs(res.diffPct).toFixed(1).replace(".", ",") + " % zum Schnitt";
+      $("compareText").textContent = "Sie liegen knapp am deutschen Durchschnitt von 9,8 Tonnen pro Kopf: " + fmt(Math.abs(res.diffTonnes), 2) + " Tonnen " + (res.diffTonnes < 0 ? "darunter" : "darüber") + " (UBA-Stand März 2026).";
+    } else if (roundedPct < 0) {
+      diffEl.textContent = "-" + absPct + " % zum Schnitt";
+      diffEl.classList.add("c-good");
+      $("compareText").textContent = "Das sind " + fmt(Math.abs(res.diffTonnes), 2) + " Tonnen bzw. " + absPct + " % weniger als der deutsche Durchschnitt von 9,8 Tonnen.";
+    } else {
+      diffEl.textContent = "+" + absPct + " % zum Schnitt";
+      diffEl.classList.add(absPct > 25 ? "c-high" : "c-warn");
+      $("compareText").textContent = "Das sind " + fmt(res.diffTonnes, 2) + " Tonnen bzw. " + absPct + " % mehr als der deutsche Durchschnitt von 9,8 Tonnen.";
+    }
+
+    if (FRANK_2026_REF && typeof FRANK_2026_REF.total === "number") {
+      var fDiff = res.total - FRANK_2026_REF.total;
+      var fText = Math.abs(fDiff) < 0.05
+        ? "Gleichauf mit " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t)."
+        : (fDiff < 0
+            ? fmt(Math.abs(fDiff), 2) + " t unter " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t)."
+            : fmt(fDiff, 2) + " t über " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t).");
+      $("frankRefBox").textContent = "Referenzvergleich: " + fText;
+      $("frankRefBox").classList.remove("hidden");
+    }
+
+    // Kategorie-Summen
+    $("sumWohnen").textContent = fmt(res.categories[0].value, 2) + " t";
+    $("sumStrom").textContent = fmt(res.categories[1].value, 2) + " t";
+    $("sumMobil").textContent = fmt(res.categories[2].value, 2) + " t";
+    $("sumEssen").textContent = fmt(res.categories[3].value, 2) + " t";
+    $("sumKonsum").textContent = fmt(res.categories[4].value, 2) + " t";
+
+    $("areaPerPersonHint").textContent = "Entspricht " + fmt(res.areaPerPerson, 1) + " m² pro Person (deutscher Schnitt laut UBA: 49,2 m²).";
+    $("elecPerPersonHint").textContent = "Entspricht " + fmtInt(res.elecPerPerson) + " kWh pro Person.";
+
+    // Balkendiagramm
+    var maxVal = 0.5;
+    for (var i = 0; i < res.categories.length; i++) {
+      if (res.categories[i].value > maxVal) maxVal = res.categories[i].value;
+    }
+    var chartHtml = "";
+    for (var j = 0; j < res.categories.length; j++) {
+      var c = res.categories[j];
+      var pct = Math.min(100, (c.value / maxVal) * 100);
+      chartHtml += '<div class="chart-row">' +
+        '<span class="chart-label">' + c.label + '</span>' +
+        '<div class="chart-track"><div class="chart-fill" style="width:' + pct.toFixed(1) + '%;background:' + c.color + '"></div></div>' +
+        '<span class="chart-val">' + fmt(c.value, 2) + ' t</span>' +
+        '</div>';
+    }
+    $("barChart").innerHTML = chartHtml;
+
+    // Augenzwinkern: Laufen
+    if (res.fun.walkEffectiveKm > 0) {
+      $("walkResultBox").innerHTML =
+        '<p class="fun-stat">' + fmtInt(res.fun.walkEffectiveKm) + ' km zu Fuß: rund ' + fmtInt(res.fun.walkSavedKg) + ' kg CO2e gegenüber dem Auto gespart</p>' +
+        '<p class="fun-note">Gerechnet mit dem deutschen Pkw-Durchschnitt von 164 g/km. Und selbst wenn einige gefahrene Kilometer auch zu Fuß machbar gewesen sind: Jeder Schritt geradeaus heißt immerhin, sich etwas weniger im Kreis gedreht zu haben.</p>';
+    } else {
+      $("walkResultBox").innerHTML =
+        '<p class="fun-stat">0 km eingetragen</p>' +
+        '<p class="fun-note">Tragen Sie Ihren Jahreswert aus der Schrittzähler-App ein, um die Ersparnis gegenüber dem Auto zu sehen.</p>';
+    }
+
+    // Augenzwinkern: Zimmerpflanzen
+    var plantsNeeded = Math.max(0, res.fun.plantsForBreath - res.fun.plants);
+    $("plantResultBox").innerHTML =
+      '<p class="fun-stat">Botanischer Rabatt: -' + fmt(res.fun.plantDiscountTonnes, 3) + ' t CO2 pro Jahr (' + fmt(res.fun.plants * FACTORS.fun.plantKgYear, 1) + ' kg)</p>' +
+      '<p class="fun-note">Eine wachsende Zimmerpflanze bindet im Wohnzimmer grob 400 g CO2 pro Jahr. Allein um Ihr eigenes Atmen (347 kg) auszugleichen, sind rund ' + fmtInt(res.fun.plantsForBreath) + ' Pflanzen nötig' +
+      (plantsNeeded > 0 ? ' (damit fehlen ' + fmtInt(plantsNeeded) + ' Töpfe auf der Fensterbank).' : ' (Ihre Wohnung ist offiziell ein kleiner Urwald).') + '</p>';
+
+    // Augenzwinkern: Alltagsextras
+    $("extrasResultBox").innerHTML =
+      '<p class="fun-stat">Zusammen rund ' + fmtInt(res.fun.extrasTotalKg) + ' kg CO2e im Jahr</p>' +
+      '<p class="fun-note">Kaffee: ca. ' + fmtInt(res.fun.coffeeKgYear) + ' kg | Wein/Bier: ca. ' + fmtInt(res.fun.drinksKgYear) + ' kg | Video-Streaming: ca. ' + fmtInt(res.fun.streamKgYear) + ' kg | Fernsehen: ca. ' + fmtInt(res.fun.tvKgYear) + ' kg. Rein informativ: Diese Posten stecken bereits in Ernährung, Konsum und Strom. Keiner dieser Posten kippt die Jahresbilanz, aber sie machen sie menschlich.</p>';
+
+    var pf = res.fun;
+    $("petHint").textContent = pf.petsHouseholdKg > 0
+      ? (pf.persons > 1 ? "Bei " + pf.persons + " Personen im Haushalt entfallen auf Sie " + fmtInt(pf.petsMineKg) + " kg statt " + fmtInt(pf.petsHouseholdKg) + " kg im Jahr." : "Allein im Haushalt tragen Sie die vollen " + fmtInt(pf.petsHouseholdKg) + " kg im Jahr.")
+      : "Kein Haustier eingetragen. Die Tierbilanz wird durch die Personen im Haushalt geteilt.";
+    $("orrHint").textContent = "Ihr belegter Anteil: rund " + fmt(ORR_KG_PER_HEAD, 2) + " kg CO2e im Jahr" + (pf.orrKg > 0 ? " (eingerechnet)." : " (derzeit nicht eingerechnet).");
+    var fireNames = ["Kein Feuerwerk", "Kleines Paket", "Ordentliche Batterie", "Jahresend-Artillerie"];
+    var fl = Number($("fireworks").value) || 0;
+    $("fireResultBox").innerHTML = '<p class="fun-stat">' + fireNames[fl] + ': grob ' + fmt(pf.fireKg, 1) + ' kg CO2</p>' +
+      '<p class="fun-note">Grobe Schätzung, sie zählt nicht in die Bilanz. Beim CO2 ist Silvester eine Fußnote. Dem Umweltbundesamt geht es beim Feuerwerk um etwas anderes: rund 2.170 Tonnen Feinstaub (PM10) pro Jahr, der größte Teil davon in der Silvesternacht.</p>';
+
+    // Kopiervorschau
+    $("copyPreview").textContent = buildXSummary(res);
+  }
+
+  function zeroAll() {
+    ["persons","personsNum"].forEach(function(id){ $(id).value = 1; });
+    ["livingArea","livingAreaNum","heatExact","heatExactNum","elecKwh","elecKwhNum","carKm","carKmNum","trainKm","trainKmNum","transitKm","transitKmNum","flightShort","flightMed","flightLong","newPhone","newLaptop","newTv","parcels","parcelsNum","hotelNights","hotelNightsNum","walkKm","walkKmNum","walkBonus","walkBonusNum","plants","plantsNum","coffeeDay","drinksWeek","streamWeek"].forEach(function(id){ $(id).value = 0; });
+    applyHeatMode("exact");
+    $("dietStyle").value = "0"; $("consLevel").value = "0"; ["petCat","petSmall","petMed","petLarge","tvWeek"].forEach(function(id){ $(id).value = 0; }); $("orrToggle").checked = false; $("fireworks").value = "0"; $("foodHabit").value = "1";
+    updateUI();
+    $("copyStatus").textContent = "Alle eigenen Angaben geleert. Es bleibt nur der feste öffentliche Sockel von 1,10 t.";
+  }
+
+  function resetAll() {
+    $("persons").value = $("personsNum").value = DEFAULTS.persons;
+    $("heatType").value = DEFAULTS.heatType;
+    applyHeatMode(DEFAULTS.heatMode);
+    $("livingArea").value = $("livingAreaNum").value = DEFAULTS.livingArea;
+    $("buildingAge").value = DEFAULTS.buildingAge;
+    $("heatExact").value = $("heatExactNum").value = DEFAULTS.heatExact;
+    $("elecKwh").value = $("elecKwhNum").value = DEFAULTS.elecKwh;
+    $("elecTariff").value = DEFAULTS.elecTariff;
+    $("carType").value = DEFAULTS.carType;
+    $("carKm").value = $("carKmNum").value = DEFAULTS.carKm;
+    $("carOcc").value = DEFAULTS.carOcc;
+    $("trainKm").value = $("trainKmNum").value = DEFAULTS.trainKm;
+    $("transitKm").value = $("transitKmNum").value = DEFAULTS.transitKm;
+    $("flightShort").value = DEFAULTS.flightShort;
+    $("flightMed").value = DEFAULTS.flightMed;
+    $("flightLong").value = DEFAULTS.flightLong;
+    $("dietStyle").value = DEFAULTS.dietStyle;
+    $("foodHabit").value = DEFAULTS.foodHabit;
+    $("consLevel").value = DEFAULTS.consLevel;
+    $("petCat").value = $("petSmall").value = $("petMed").value = $("petLarge").value = 0;
+    $("orrToggle").checked = false; $("tvWeek").value = DEFAULTS.tvWeek; $("fireworks").value = DEFAULTS.fireworks;
+    $("newPhone").value = DEFAULTS.newPhone;
+    $("newLaptop").value = DEFAULTS.newLaptop;
+    $("newTv").value = DEFAULTS.newTv;
+    $("parcels").value = $("parcelsNum").value = DEFAULTS.parcels;
+    $("hotelNights").value = $("hotelNightsNum").value = DEFAULTS.hotelNights;
+    $("walkKm").value = $("walkKmNum").value = DEFAULTS.walkKm;
+    $("walkBonus").value = $("walkBonusNum").value = DEFAULTS.walkBonus;
+    $("plants").value = $("plantsNum").value = DEFAULTS.plants;
+    $("coffeeDay").value = DEFAULTS.coffeeDay;
+    $("drinksWeek").value = DEFAULTS.drinksWeek;
+    $("streamWeek").value = DEFAULTS.streamWeek;
+    updateUI();
+  }
+
+  function copyResult() {
+    var text = $("copyPreview").textContent;
+    var status = $("copyStatus");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        status.textContent = "Ergebnis in die Zwischenablage kopiert.";
+        setTimeout(function () { status.textContent = ""; }, 3000);
+      }).catch(function () {
+        fallbackCopy(text, status);
+      });
+    } else {
+      fallbackCopy(text, status);
+    }
+  }
+
+  function fallbackCopy(text, status) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      status.textContent = "Ergebnis in die Zwischenablage kopiert.";
+    } catch (e) {
+      status.textContent = "Bitte Text aus der Vorschau manuell markieren.";
+    }
+    document.body.removeChild(ta);
+    setTimeout(function () { status.textContent = ""; }, 3000);
+  }
+
+  // Event-Bindings
+  [
+    ["persons", "personsNum"],
+    ["livingArea", "livingAreaNum"],
+    ["heatExact", "heatExactNum"],
+    ["elecKwh", "elecKwhNum"],
+    ["carKm", "carKmNum"],
+    ["trainKm", "trainKmNum"],
+    ["transitKm", "transitKmNum"],
+    ["parcels", "parcelsNum"],
+    ["hotelNights", "hotelNightsNum"],
+    ["walkKm", "walkKmNum"],
+    ["walkBonus", "walkBonusNum"],
+    ["plants", "plantsNum"]
+  ].forEach(function (pair) { bindRangePair(pair[0], pair[1]); });
+
+  [
+    "heatType", "buildingAge", "elecTariff", "carType", "carOcc",
+    "flightShort", "flightMed", "flightLong",
+    "dietStyle", "foodHabit", "consLevel", "petCat", "petSmall", "petMed", "petLarge", "orrToggle", "tvWeek", "fireworks",
+    "newPhone", "newLaptop", "newTv",
+    "coffeeDay", "drinksWeek", "streamWeek"
+  ].forEach(function (id) {
+    $(id).addEventListener("input", updateUI);
+    $(id).addEventListener("change", updateUI);
+  });
+
+  $("modeEstimate").addEventListener("click", function () { applyHeatMode("estimate"); updateUI(); });
+  $("modeExact").addEventListener("click", function () { applyHeatMode("exact"); updateUI(); });
+  $("btnCopyTop").addEventListener("click", copyResult);
+  $("btnCopyMain").addEventListener("click", copyResult);
+  $("btnResetTop").addEventListener("click", resetAll);
+  $("btnResetMain").addEventListener("click", resetAll);
+  $("btnZeroTop").addEventListener("click", zeroAll);
+  $("btnZeroMain").addEventListener("click", zeroAll);
+
+  resetAll();
+
+  // Akkordeon: Bereich 1 offen, Rest kompakt
+  var accs = Array.prototype.slice.call(document.querySelectorAll("section.acc"));
+  accs.forEach(function (sec, idx) {
+    if (idx > 0) sec.classList.add("collapsed");
+    sec.querySelector(".card-head").addEventListener("click", function () { sec.classList.toggle("collapsed"); syncAccBtn(); });
+  });
+  function syncAccBtn() {
+    var anyClosed = accs.some(function (x) { return x.classList.contains("collapsed"); });
+    $("btnAccAll").textContent = anyClosed ? "Alle öffnen" : "Alle schließen";
+  }
+  $("btnAccAll").addEventListener("click", function () {
+    var anyClosed = accs.some(function (x) { return x.classList.contains("collapsed"); });
+    accs.forEach(function (x) { x.classList.toggle("collapsed", !anyClosed); });
+    syncAccBtn();
+  });
+  syncAccBtn();
+
+  // Sticky-Leiste erst nach der Ergebnisbox einblenden
+  var bar = $("stickyBar");
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      var e = entries[0];
+      bar.classList.toggle("is-off", e.isIntersecting || e.boundingClientRect.top > 0);
+    }).observe($("resultCard"));
+  } else {
+    window.addEventListener("scroll", function () {
+      bar.classList.toggle("is-off", $("resultCard").getBoundingClientRect().bottom > 0);
+    });
+  }
+})();
+</script>
+</body>
+</html>
