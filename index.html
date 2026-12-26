@@ -224,7 +224,24 @@ footer .wm { color: var(--gold); font-weight: 700; }
 input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
 /* Abschluss-Ergebnisblock */
-.closing-result { margin: 28px 0 0; }
+.closing-result {
+  margin: 32px 0 0;
+  padding: 28px 26px;
+  background: linear-gradient(180deg, #FDFCFA 0%, #F7F4EC 100%);
+  border: 2px solid #143328;
+  border-top: 4px solid #9E7028;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(16, 38, 30, 0.09);
+}
+.closing-result .bottom-result-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(20, 51, 40, 0.12);
+  border-top: 1px solid rgba(20, 51, 40, 0.12);
+  box-shadow: 0 1px 2px rgba(16, 38, 30, 0.03);
+}
+.closing-result .exit-thanks {
+  background: rgba(255, 255, 255, 0.55);
+}
 .bottom-result-card { margin: 0; padding: 26px 28px 24px; }
 .bottom-result-card .card-title { font-size: 1.55rem; }
 .bottom-total {
@@ -277,7 +294,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 }
 @media (max-width: 600px) {
 
-  .closing-result { margin-top: 22px; }
+  .closing-result { margin-top: 24px; padding: 22px 18px; }
   .bottom-result-card { padding: 20px 16px 18px; }
   .bottom-result-card .card-title { font-size: 1.38rem; }
   .bottom-total { font-size: 3.15rem; }
