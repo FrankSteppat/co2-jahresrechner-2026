@@ -426,6 +426,46 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   display: block;
   margin-top: 10px;
 }
+/* Kompakter Kopf */
+.wrap { padding-top: 20px; }
+.site-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; padding: 0 0 10px; margin-bottom: 14px; }
+.site-head h1 { font-size: 1.9rem; margin: 0; }
+.head-note { margin: 0; font-size: 0.74rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+
+/* Eingerahmter Testbereich */
+.test-frame {
+  background: #FBF8F2;
+  border: 2px solid var(--fir);
+  border-top: 5px solid var(--fir);
+  border-radius: 16px;
+  box-shadow: 0 10px 28px rgba(16, 38, 30, 0.08);
+  padding: 18px 18px 6px;
+  margin: 0 0 16px;
+}
+.test-head {
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  margin: 0 0 14px; padding: 0 2px 12px; border-bottom: 1px solid rgba(30, 70, 56, 0.2);
+}
+.test-intro { min-width: 0; }
+.test-title { font-family: var(--serif); font-weight: 400; font-size: 1.5rem; line-height: 1.2; margin: 0 0 4px; color: var(--fir); }
+.test-lead { margin: 0; color: var(--text); font-size: 0.95rem; line-height: 1.45; }
+.test-frame .acc-tools { margin: 2px 0 0; flex-shrink: 0; gap: 6px; }
+.test-frame .card { background: #FFFFFF; border: 1px solid #D3D9D5; border-left: 4px solid var(--fir); box-shadow: 0 1px 2px rgba(16, 38, 30, 0.04); margin-bottom: 12px; }
+.test-frame .card.collapsed { background: #FFFFFF; }
+.test-frame .card-head .card-title { font-size: 1.2rem; }
+.inputs-col > .card-fun { margin-top: 0; }
+
+@media (max-width: 899px) {
+  .wrap { padding-top: calc(80px + env(safe-area-inset-top, 0px)); }
+  .side-col { display: none; }
+  .site-head { margin-bottom: 10px; padding-bottom: 8px; }
+  .site-head h1 { font-size: 1.5rem; }
+  .test-frame { padding: 14px 10px 2px; border-radius: 14px; }
+  .test-head { flex-direction: column; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; }
+  .test-title { font-size: 1.32rem; }
+  .test-lead { font-size: 0.92rem; }
+  .test-frame .acc-tools { margin: 0; width: 100%; justify-content: flex-start; }
+}
 </style>
 </head>
 <body>
@@ -448,9 +488,8 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
 <div class="wrap">
   <header class="site-head">
-    <p class="rubric">Frank Steppat · UBA-Standard</p>
     <h1>CO₂&#8209;Jahresrechner 2026</h1>
-    <p class="privacy"><span class="lock" aria-hidden="true"></span><span><strong>Anonym im Browser.</strong> Kein Tracking, keine Speicherung. Einfach eigene Werte eintragen.</span></p>
+    <p class="head-note">UBA-Standard · Anonym im Browser</p>
   </header>
 
   <div class="layout">
@@ -474,7 +513,6 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
           <div class="sc-row fly"><div class="sc-top"><span>Vielflieger im Einsatz für das Klima</span><span id="scFlyVal">17,49 t</span></div><div class="sc-track"><div class="sc-fill" id="scFly"></div></div><div class="sc-sub">Beispielprofil: ein sparsamer Alltag mit 7,85 t ohne Flüge, dazu zwei Langstrecken und zwei Mittelstrecken, jeweils hin und zurück (zusammen 9,64 t).</div></div>
           <div class="sc-row goal"><div class="sc-top"><span>„Die Welt retten wollen“</span><span>unter 1 t</span></div><div class="sc-track"><div class="sc-fill" id="scGoal"></div></div><div class="sc-sub">Klimaverträglich laut Umweltbundesamt: deutlich unter 1 t pro Kopf und Jahr. Allein der feste Infrastruktur-Sockel liegt schon bei 1,10 t, bevor das erste Licht brennt.</div></div>
         </div>
-        <div class="ref-box hidden" id="frankRefBox"></div>
 
         <p class="chart-title">Aufteilung nach sechs Bereichen</p>
         <div class="chart" id="barChart" aria-label="Aufteilung nach sechs Bereichen"></div>
@@ -490,7 +528,17 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
     </div>
 
     <div class="inputs-col">
-  <div class="acc-tools"><button type="button" class="btn btn-sm" id="btnAccAll">Alle öffnen</button></div>
+  <div class="test-frame" id="testFrame">
+  <div class="test-head">
+    <div class="test-intro">
+      <h2 class="test-title" id="testTitle">Ihr CO₂-Test 2026</h2>
+      <p class="test-lead">Gehen Sie die 6 Bereiche durch und tragen Sie Ihre Werte ein. Ihr Ergebnis rechnet live mit.</p>
+    </div>
+    <div class="acc-tools">
+      <button type="button" class="btn btn-sm" id="btnAccAll">Alle 6 öffnen</button>
+      <button type="button" class="btn btn-sm" id="btnZeroTest" title="Alle eigenen Eingaben auf 0">Alles auf 0</button>
+    </div>
+  </div>
   <!-- 1. WOHNEN UND HEIZEN -->
   <section class="card acc">
     <div class="card-head">
@@ -799,6 +847,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
     </div>
     <p class="card-desc" style="margin-bottom:0">Straßen und Schulen gehören dazu. Auch Krankenhäuser und Verwaltung zählen mit. Diesen Grundsockel von 1,10 Tonnen pro Kopf und Jahr schlägt das Umweltbundesamt jedem Menschen in Deutschland fest zu. So bleibt die Bilanz ehrlich.</p>
   </section>
+  </div>
 
   <!-- AUGENZWINKERN-BLOCK -->
   <section class="card card-fun acc">
@@ -922,10 +971,6 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
             <div class="rel-bar-top"><span>Deutscher Schnitt</span><span>9,8 t</span></div>
             <div class="rel-track"><div class="rel-fill" id="bottomBarAvg" style="width:53.4%"></div></div>
           </div>
-          <div class="rel-bar frank" id="bottomBarFrankRow">
-            <div class="rel-bar-top"><span>Frank Steppat 2026</span><span>11,41 t</span></div>
-            <div class="rel-track"><div class="rel-fill" id="bottomBarFrank" style="width:62.1%"></div></div>
-          </div>
           <div class="rel-bar fly">
             <div class="rel-bar-top"><span>Vielflieger</span><span>17,49 t</span></div>
             <div class="rel-track"><div class="rel-fill" id="bottomBarFly" style="width:95.2%"></div></div>
@@ -1045,7 +1090,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
 
   // Optionaler Referenz-Hook für Frank Steppats eigenes Jahr 2026.
   // Sobald Franks eigene Werte feststehen, hier z. B. { total: 8.4, label: "Frank Steppats Jahr 2026" } eintragen.
-  var FRANK_2026_REF = { total: 11.41, label: "Frank Steppat 2026" };
+  var FRANK_2026_REF = null;
 
   // Beispielprofil "Vielflieger im Einsatz für das Klima": sparsamer Alltag 7,85 t ohne Flüge plus zwei Langstrecken
   // (je 3.440 kg) und zwei Mittelstrecken (je 1.380 kg), jeweils hin und zurück.
@@ -1440,17 +1485,6 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
       $("compareText").textContent = "Das sind " + fmt(res.diffTonnes, 2) + " Tonnen bzw. " + absPct + " % mehr als der deutsche Durchschnitt von 9,8 Tonnen.";
     }
 
-    if (FRANK_2026_REF && typeof FRANK_2026_REF.total === "number") {
-      var fDiff = res.total - FRANK_2026_REF.total;
-      var fText = Math.abs(fDiff) < 0.05
-        ? "Gleichauf mit " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t)."
-        : (fDiff < 0
-            ? fmt(Math.abs(fDiff), 2) + " t unter " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t)."
-            : fmt(fDiff, 2) + " t über " + FRANK_2026_REF.label + " (" + fmt(FRANK_2026_REF.total, 2) + " t).");
-      $("frankRefBox").textContent = "";
-      $("frankRefBox").classList.add("hidden");
-    }
-
     // Kategorie-Summen
     $("sumWohnen").textContent = fmt(res.categories[0].value, 2) + " t";
     $("sumStrom").textContent = fmt(res.categories[1].value, 2) + " t";
@@ -1532,15 +1566,11 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
     $("bottomAvgPct").textContent = pctText(avgDiff, 9.8);
     $("bottomFlyGap").textContent = gapText(flyDiff);
     $("bottomFlyPct").textContent = pctText(flyDiff, FLY_PROFILE);
-    var frankTotal = (FRANK_2026_REF && typeof FRANK_2026_REF.total === "number") ? FRANK_2026_REF.total : 0;
-    var bottomScale = Math.max(res.total, 9.8, FLY_PROFILE, frankTotal) * 1.05;
+    var bottomScale = Math.max(res.total, 9.8, FLY_PROFILE) * 1.05;
     $("bottomBarMeVal").textContent = fmt(res.total, 2) + " t";
     $("bottomBarMe").style.width = (res.total / bottomScale * 100).toFixed(1) + "%";
     $("bottomBarAvg").style.width = (9.8 / bottomScale * 100).toFixed(1) + "%";
     $("bottomBarFly").style.width = (FLY_PROFILE / bottomScale * 100).toFixed(1) + "%";
-    if (frankTotal > 0 && $("bottomBarFrank")) {
-      $("bottomBarFrank").style.width = (frankTotal / bottomScale * 100).toFixed(1) + "%";
-    }
   }
 
   function zeroAll() {
@@ -1687,6 +1717,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   $("btnZeroTop").addEventListener("click", zeroAll);
   $("btnZeroMain").addEventListener("click", zeroAll);
   $("btnZeroBottom").addEventListener("click", zeroAll);
+  $("btnZeroTest").addEventListener("click", zeroAll);
 
 
   function bindNumberFieldUX() {
@@ -1731,7 +1762,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   });
   function syncAccBtn() {
     var anyClosed = accs.some(function (x) { return x.classList.contains("collapsed"); });
-    $("btnAccAll").textContent = anyClosed ? "Alle öffnen" : "Alle schließen";
+    $("btnAccAll").textContent = anyClosed ? "Alle 6 öffnen" : "Zuklappen";
   }
   $("btnAccAll").addEventListener("click", function () {
     var anyClosed = accs.some(function (x) { return x.classList.contains("collapsed"); });
