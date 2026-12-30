@@ -466,6 +466,24 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   .test-lead { font-size: 0.92rem; }
   .test-frame .acc-tools { margin: 0; width: 100%; justify-content: flex-start; }
 }
+
+/* Link zum Beitrag auf X */
+.x-post-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 9px 16px;
+  border-radius: 6px;
+  background: var(--fir);
+  border: 1px solid var(--fir);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.x-post-link:hover, .x-post-link:focus-visible { background: #17382C; border-color: #17382C; color: #FFFFFF; }
 </style>
 </head>
 <body>
@@ -490,6 +508,7 @@ input[type="number"]::placeholder { color: #B7BDC4; opacity: 1; }
   <header class="site-head">
     <h1>CO₂&#8209;Jahresrechner 2026</h1>
     <p class="head-note">UBA-Standard · Anonym im Browser</p>
+    <a class="x-post-link" href="https://x.com/FrankSteppat/status/2137101013270041070">Zum Beitrag auf X <span aria-hidden="true">→</span></a>
   </header>
 
   <div class="layout">
